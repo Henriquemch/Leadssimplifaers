@@ -1,9 +1,9 @@
 {
-  "checked_at": "2026-11-29T14:17:23.287Z",
+  "checked_at": "2026-11-30T16:57:51.232Z",
   "scope": {
     "country": "Portugal",
     "history_years": 5,
-    "from": "2021-11-29"
+    "from": "2021-11-30"
   },
   "sources": [
     {
@@ -12,7 +12,7 @@
       "id": "66d72d488ca4b7cb2de28712",
       "title": "Contratos Públicos - Portal Base - IMPIC - Contratos de 2012 a 2026",
       "organization": "IMPIC - Instituto Dos Mercados Públicos, do Imobiliário e da Construção",
-      "modified": "2026-11-29T10:07:45.465000+00:00",
+      "modified": "2026-11-29T14:53:37.535000+00:00",
       "frequency": "weekly",
       "license": "other-pd",
       "resources": [
@@ -28,121 +28,121 @@
           "id": "344d19b2-7dcf-4716-aa2d-4cec42a5c834",
           "title": "contratos2026.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-150118-1b8a8b91/contratos2026.xlsx",
-          "modified": "2026-11-22T15:01:18.839000+00:00",
-          "filesize": 85558783
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145337-83c4790c/contratos2026.xlsx",
+          "modified": "2026-11-29T14:53:37.465000+00:00",
+          "filesize": 87561200
         },
         {
           "id": "f6b81a07-9490-4b1a-9dfe-8ae89ab7d192",
           "title": "contratos2012.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145852-3b17b5a4/contratos2012.xlsx",
-          "modified": "2026-11-22T14:58:52.514000+00:00",
-          "filesize": 24452913
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145110-10636c3d/contratos2012.xlsx",
+          "modified": "2026-11-29T14:51:10.780000+00:00",
+          "filesize": 24452695
         },
         {
           "id": "a2f49d48-a1e6-4349-b394-6417af1208f1",
           "title": "contratos2022.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-150020-6852c8c2/contratos2022.xlsx",
-          "modified": "2026-11-22T15:00:20.520000+00:00",
-          "filesize": 68018395
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145238-389dfb26/contratos2022.xlsx",
+          "modified": "2026-11-29T14:52:38.366000+00:00",
+          "filesize": 68400983
         },
         {
           "id": "4943fdb9-f946-4b6a-b98d-7a61499e37e6",
           "title": "contratos2025.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-150104-6edc14c4/contratos2025.xlsx",
-          "modified": "2026-11-22T15:01:04.326000+00:00",
-          "filesize": 97791178
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145322-1ca5cca7/contratos2025.xlsx",
+          "modified": "2026-11-29T14:53:22.531000+00:00",
+          "filesize": 97779838
         },
         {
           "id": "f51ae381-0d85-4617-b943-cc2447beca1d",
           "title": "contratos2024.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-150047-f38c4661/contratos2024.xlsx",
-          "modified": "2026-11-22T15:00:47.718000+00:00",
-          "filesize": 86389861
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145305-1adba811/contratos2024.xlsx",
+          "modified": "2026-11-29T14:53:05.989000+00:00",
+          "filesize": 86280348
         },
         {
           "id": "5c7ce999-0b2a-4f01-aa32-f19adbc29081",
           "title": "contratos2023.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-150033-88a25b5b/contratos2023.xlsx",
-          "modified": "2026-11-22T15:00:33.114000+00:00",
-          "filesize": 75390522
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145251-76b83550/contratos2023.xlsx",
+          "modified": "2026-11-29T14:52:51.413000+00:00",
+          "filesize": 75393434
         },
         {
           "id": "64a1e367-b33a-43d8-9ab3-994f6dae69f7",
           "title": "contratos2021.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-150008-c5eac161/contratos2021.xlsx",
-          "modified": "2026-11-22T15:00:08.919000+00:00",
-          "filesize": 70560080
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145226-f76f7e13/contratos2021.xlsx",
+          "modified": "2026-11-29T14:52:26.929000+00:00",
+          "filesize": 71071370
         },
         {
           "id": "623398ad-8260-498b-ba6e-932a48272e07",
           "title": "contratos2020.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145956-3f794c4b/contratos2020.xlsx",
-          "modified": "2026-11-22T14:59:56.930000+00:00",
-          "filesize": 64503053
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145214-34b77779/contratos2020.xlsx",
+          "modified": "2026-11-29T14:52:14.914000+00:00",
+          "filesize": 64451016
         },
         {
           "id": "7bdadd43-1f91-49be-bce8-8d9f618e255c",
           "title": "contratos2019.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145945-968317c9/contratos2019.xlsx",
-          "modified": "2026-11-22T14:59:45.812000+00:00",
-          "filesize": 54181118
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145203-0a58ef7c/contratos2019.xlsx",
+          "modified": "2026-11-29T14:52:03.957000+00:00",
+          "filesize": 54385258
         },
         {
           "id": "84e16014-8713-4e55-813e-ae5517cd552a",
           "title": "contratos2018.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145936-bf6a83ac/contratos2018.xlsx",
-          "modified": "2026-11-22T14:59:36.600000+00:00",
-          "filesize": 49219417
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145154-b472066c/contratos2018.xlsx",
+          "modified": "2026-11-29T14:51:54.788000+00:00",
+          "filesize": 49368730
         },
         {
           "id": "cb02e3d2-c9ad-4908-932c-ae513fb7750c",
           "title": "contratos2017.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145928-1bc445cd/contratos2017.xlsx",
-          "modified": "2026-11-22T14:59:28.423000+00:00",
-          "filesize": 50941382
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145146-f075ab95/contratos2017.xlsx",
+          "modified": "2026-11-29T14:51:46.422000+00:00",
+          "filesize": 51056668
         },
         {
           "id": "cf947fa8-f409-4dee-a40a-31d58107f58d",
           "title": "contratos2016.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145919-a2270e22/contratos2016.xlsx",
-          "modified": "2026-11-22T14:59:19.552000+00:00",
-          "filesize": 45938241
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145137-e78555bb/contratos2016.xlsx",
+          "modified": "2026-11-29T14:51:37.601000+00:00",
+          "filesize": 45927643
         },
         {
           "id": "1557fdfe-1b56-4265-95fa-4067e7c4ff8f",
           "title": "contratos2015.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145911-de8ec2d8/contratos2015.xlsx",
-          "modified": "2026-11-22T14:59:11.949000+00:00",
-          "filesize": 41420029
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145129-388d2958/contratos2015.xlsx",
+          "modified": "2026-11-29T14:51:29.705000+00:00",
+          "filesize": 41351347
         },
         {
           "id": "105526e8-4293-43bf-88c4-1ea089e1efac",
           "title": "contratos2014.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145904-7ff2524a/contratos2014.xlsx",
-          "modified": "2026-11-22T14:59:05.024000+00:00",
-          "filesize": 39432048
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145122-5ee03f20/contratos2014.xlsx",
+          "modified": "2026-11-29T14:51:22.805000+00:00",
+          "filesize": 39275795
         },
         {
           "id": "30f4abdf-788b-4049-ba55-7d29246bb8fc",
           "title": "contratos2013.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261122-145858-b3b937c3/contratos2013.xlsx",
-          "modified": "2026-11-22T14:58:58.303000+00:00",
-          "filesize": 32408077
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-contratos-de-2012-a-2026/20261129-145116-9b0e01d0/contratos2013.xlsx",
+          "modified": "2026-11-29T14:51:16.236000+00:00",
+          "filesize": 32423682
         },
         {
           "id": "7d0a3719-a477-4b91-ba0a-3033b13d790d",
@@ -264,7 +264,7 @@
       "id": "66d72fbc58cd7a63dae28712",
       "title": "Contratos Públicos - Portal Base - IMPIC - Anúncios de 2012 a 2026",
       "organization": "IMPIC - Instituto Dos Mercados Públicos, do Imobiliário e da Construção",
-      "modified": "2026-11-29T10:09:28.707000+00:00",
+      "modified": "2026-11-29T14:54:33.270000+00:00",
       "frequency": "weekly",
       "license": "other-pd",
       "resources": [
@@ -280,121 +280,121 @@
           "id": "28876c29-b98b-4945-a11e-5d1cb4580c2b",
           "title": "anuncios2026.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150135-f2405f27/anuncios2026.xlsx",
-          "modified": "2026-11-22T15:01:35.398000+00:00",
-          "filesize": 9431662
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145433-a4b9d6c6/anuncios2026.xlsx",
+          "modified": "2026-11-29T14:54:33.261000+00:00",
+          "filesize": 9612567
         },
         {
           "id": "7c7a4789-8762-4e90-86ff-23823c49cdf2",
           "title": "anuncios2025.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150133-ec4b1ef6/anuncios2025.xlsx",
-          "modified": "2026-11-22T15:01:33.852000+00:00",
-          "filesize": 11627468
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145428-6470a7ac/anuncios2025.xlsx",
+          "modified": "2026-11-29T14:54:28.062000+00:00",
+          "filesize": 11627558
         },
         {
           "id": "756a8823-a8ee-492e-afde-8a3ec02fd8c8",
           "title": "anuncios2024.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150132-2b578341/anuncios2024.xlsx",
-          "modified": "2026-11-22T15:01:32.237000+00:00",
-          "filesize": 8930027
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145425-56df9cd1/anuncios2024.xlsx",
+          "modified": "2026-11-29T14:54:26+00:00",
+          "filesize": 8929483
         },
         {
           "id": "b5752973-51dc-4508-aec3-b6325428080f",
           "title": "anuncios2023.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150130-3652a2c3/anuncios2023.xlsx",
-          "modified": "2026-11-22T15:01:30.242000+00:00",
-          "filesize": 9582908
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145421-aa819079/anuncios2023.xlsx",
+          "modified": "2026-11-29T14:54:21.125000+00:00",
+          "filesize": 9582870
         },
         {
           "id": "18d3180c-8ab9-458c-84d9-b30bdc839c23",
           "title": "anuncios2022.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150128-e940e99e/anuncios2022.xlsx",
-          "modified": "2026-11-22T15:01:28.696000+00:00",
-          "filesize": 6693303
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145415-4d46d1c9/anuncios2022.xlsx",
+          "modified": "2026-11-29T14:54:15.876000+00:00",
+          "filesize": 6691513
         },
         {
           "id": "f6ee9a34-6d39-42d0-bb4d-f8bed7ff08c7",
           "title": "anuncios2021.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150127-4be23395/anuncios2021.xlsx",
-          "modified": "2026-11-22T15:01:27.611000+00:00",
-          "filesize": 5237436
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145414-b83aea65/anuncios2021.xlsx",
+          "modified": "2026-11-29T14:54:14.871000+00:00",
+          "filesize": 5238776
         },
         {
           "id": "a0005ddf-675e-4a73-922e-e7333dda5795",
           "title": "anuncios2020.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150126-49711e8f/anuncios2020.xlsx",
-          "modified": "2026-11-22T15:01:26.904000+00:00",
-          "filesize": 4865013
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145413-ba0ebfd1/anuncios2020.xlsx",
+          "modified": "2026-11-29T14:54:13.389000+00:00",
+          "filesize": 4864042
         },
         {
           "id": "39a3c114-ef1a-4a0d-b94f-2d7cd53072c2",
           "title": "anuncios2019.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150125-79d6e71e/anuncios2019.xlsx",
-          "modified": "2026-11-22T15:01:25.700000+00:00",
-          "filesize": 4400911
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145404-b9a8b45e/anuncios2019.xlsx",
+          "modified": "2026-11-29T14:54:04.277000+00:00",
+          "filesize": 4401100
         },
         {
           "id": "973e982d-f383-476d-8ab5-afae4fa2ed01",
           "title": "anuncios2018.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150124-ec47829b/anuncios2018.xlsx",
-          "modified": "2026-11-22T15:01:24.486000+00:00",
-          "filesize": 3553869
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145403-5ff4cc2e/anuncios2018.xlsx",
+          "modified": "2026-11-29T14:54:03.138000+00:00",
+          "filesize": 3554168
         },
         {
           "id": "d0b357f4-0b5b-401f-b245-29fd325a1d59",
           "title": "anuncios2017.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150123-11aeb37e/anuncios2017.xlsx",
-          "modified": "2026-11-22T15:01:23.527000+00:00",
-          "filesize": 3362404
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145352-925cd76d/anuncios2017.xlsx",
+          "modified": "2026-11-29T14:53:52.229000+00:00",
+          "filesize": 3363171
         },
         {
           "id": "829643dc-cfcf-4328-bbac-1cde95281be4",
           "title": "anuncios2016.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150122-b3987119/anuncios2016.xlsx",
-          "modified": "2026-11-22T15:01:22.596000+00:00",
-          "filesize": 2643703
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145351-3054d3c9/anuncios2016.xlsx",
+          "modified": "2026-11-29T14:53:51.376000+00:00",
+          "filesize": 2644313
         },
         {
           "id": "7213e2b0-0864-473e-ba04-356d00ede4cc",
           "title": "anuncios2015.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150121-755d12d7/anuncios2015.xlsx",
-          "modified": "2026-11-22T15:01:21.766000+00:00",
-          "filesize": 2341995
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145340-83e1bde3/anuncios2015.xlsx",
+          "modified": "2026-11-29T14:53:40.573000+00:00",
+          "filesize": 2342291
         },
         {
           "id": "45c2578c-3247-4bdb-b366-c5d90846a8ed",
           "title": "anuncios2014.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150121-fe08fedf/anuncios2014.xlsx",
-          "modified": "2026-11-22T15:01:21.045000+00:00",
-          "filesize": 2297023
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145339-ffc42a81/anuncios2014.xlsx",
+          "modified": "2026-11-29T14:53:39.816000+00:00",
+          "filesize": 2296832
         },
         {
           "id": "c1f64768-b579-4607-b1de-77711cdc8642",
           "title": "anuncios2013.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150120-b0001abd/anuncios2013.xlsx",
-          "modified": "2026-11-22T15:01:20.282000+00:00",
-          "filesize": 2052302
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145339-113a9815/anuncios2013.xlsx",
+          "modified": "2026-11-29T14:53:39.134000+00:00",
+          "filesize": 2051763
         },
         {
           "id": "caf01a33-8163-4708-a481-5837f9dc0cae",
           "title": "anuncios2012.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261122-150119-e1ee020a/anuncios2012.xlsx",
-          "modified": "2026-11-22T15:01:19.618000+00:00",
-          "filesize": 1624976
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-anuncios-de-2012-a-2026/20261129-145338-e6faba5a/anuncios2012.xlsx",
+          "modified": "2026-11-29T14:53:38.145000+00:00",
+          "filesize": 1624941
         },
         {
           "id": "f7883546-cee5-43bf-83df-a383d108acf1",
@@ -516,7 +516,7 @@
       "id": "67d80b2c4750b888116940fb",
       "title": "Contratos Públicos - Portal Base - IMPIC - Entidades",
       "organization": "IMPIC - Instituto Dos Mercados Públicos, do Imobiliário e da Construção",
-      "modified": "2026-11-29T10:09:46.129000+00:00",
+      "modified": "2026-11-29T14:55:06.635000+00:00",
       "frequency": "weekly",
       "license": "other-pd",
       "resources": [
@@ -524,9 +524,9 @@
           "id": "fff99122-a6f7-40b1-8787-21a1b4e324eb",
           "title": "entidades.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-entidades/20261122-150142-8b2eec4f/entidades.xlsx",
-          "modified": "2026-11-22T15:01:42.126000+00:00",
-          "filesize": 14325807
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-entidades/20261129-145506-54c080e9/entidades.xlsx",
+          "modified": "2026-11-29T14:55:06.621000+00:00",
+          "filesize": 14355376
         },
         {
           "id": "d85c49f0-b6ab-4cb7-afbe-4e103016b9a0",
@@ -544,7 +544,7 @@
       "id": "668d65dbcb1b953e80198435",
       "title": "Contratos Públicos - Portal Base - IMPIC - Modificações Contratuais de 2012 a 2026",
       "organization": "IMPIC - Instituto Dos Mercados Públicos, do Imobiliário e da Construção",
-      "modified": "2026-11-29T10:09:37.892000+00:00",
+      "modified": "2026-11-29T14:55:00.539000+00:00",
       "frequency": "weekly",
       "license": "other-pd",
       "resources": [
@@ -560,121 +560,121 @@
           "id": "7b10e99c-94b9-48f0-9a70-2d65f9357b1e",
           "title": "modcontra2026.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150140-ab7121ca/modcontra2026.xlsx",
-          "modified": "2026-11-22T15:01:40.100000+00:00",
-          "filesize": 338423
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145500-42628493/modcontra2026.xlsx",
+          "modified": "2026-11-29T14:55:00.537000+00:00",
+          "filesize": 353452
         },
         {
           "id": "5d2b8cb6-0a5a-4f69-b33a-545491accfa1",
           "title": "modcontra2025.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150139-489df571/modcontra2025.xlsx",
-          "modified": "2026-11-22T15:01:39.818000+00:00",
-          "filesize": 970026
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145500-d38c0d8c/modcontra2025.xlsx",
+          "modified": "2026-11-29T14:55:00.221000+00:00",
+          "filesize": 978244
         },
         {
           "id": "6613f8d7-631c-4874-93dd-ac979bdecf05",
           "title": "modcontra2024.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150139-af1091af/modcontra2024.xlsx",
-          "modified": "2026-11-22T15:01:39.446000+00:00",
-          "filesize": 1002166
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145459-efe474f9/modcontra2024.xlsx",
+          "modified": "2026-11-29T14:54:59.828000+00:00",
+          "filesize": 1006814
         },
         {
           "id": "960b9ae2-82ce-4ef8-8710-930e986bcc8f",
           "title": "modcontra2023.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150138-e95d090a/modcontra2023.xlsx",
-          "modified": "2026-11-22T15:01:38.952000+00:00",
-          "filesize": 902252
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145458-b4b06561/modcontra2023.xlsx",
+          "modified": "2026-11-29T14:54:58.278000+00:00",
+          "filesize": 903715
         },
         {
           "id": "ce1c48b6-ae6e-45bd-ba78-555208e4b45b",
           "title": "modcontra2022.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150138-6ad225a8/modcontra2022.xlsx",
-          "modified": "2026-11-22T15:01:38.563000+00:00",
-          "filesize": 679292
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145453-81b8728a/modcontra2022.xlsx",
+          "modified": "2026-11-29T14:54:53.915000+00:00",
+          "filesize": 679072
         },
         {
           "id": "6dcdbc54-dd99-4405-bd1c-fc86b082f18a",
           "title": "modcontra2021.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150138-328be7f2/modcontra2021.xlsx",
-          "modified": "2026-11-22T15:01:38.205000+00:00",
-          "filesize": 649396
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145449-0450daf7/modcontra2021.xlsx",
+          "modified": "2026-11-29T14:54:49.479000+00:00",
+          "filesize": 649363
         },
         {
           "id": "64a46fbf-91af-4f33-b146-52998f243e7d",
           "title": "modcontra2020.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150137-53bcdea7/modcontra2020.xlsx",
-          "modified": "2026-11-22T15:01:37.864000+00:00",
-          "filesize": 510028
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145449-daf8bc16/modcontra2020.xlsx",
+          "modified": "2026-11-29T14:54:49.100000+00:00",
+          "filesize": 510382
         },
         {
           "id": "44d4579b-023c-48e0-aba6-ae32661db291",
           "title": "modcontra2019.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150137-b6ab1d38/modcontra2019.xlsx",
-          "modified": "2026-11-22T15:01:37.533000+00:00",
-          "filesize": 254032
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145448-fa22ad40/modcontra2019.xlsx",
+          "modified": "2026-11-29T14:54:48.746000+00:00",
+          "filesize": 254279
         },
         {
           "id": "71336be9-9198-4c00-838d-53b9af7c5be3",
           "title": "modcontra2018.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150137-5ad37bbc/modcontra2018.xlsx",
-          "modified": "2026-11-22T15:01:37.210000+00:00",
-          "filesize": 185661
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145447-9c715561/modcontra2018.xlsx",
+          "modified": "2026-11-29T14:54:47.045000+00:00",
+          "filesize": 185815
         },
         {
           "id": "8cbe001c-a8ab-4d64-b1bb-8f4ff7f46427",
           "title": "modcontra2017.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150136-64adae31/modcontra2017.xlsx",
-          "modified": "2026-11-22T15:01:36.947000+00:00",
-          "filesize": 124016
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145442-a1f4a410/modcontra2017.xlsx",
+          "modified": "2026-11-29T14:54:42.759000+00:00",
+          "filesize": 123990
         },
         {
           "id": "48dc75e7-144b-4e3d-a40f-69c390e6b42e",
           "title": "modcontra2016.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150136-793e7bc0/modcontra2016.xlsx",
-          "modified": "2026-11-22T15:01:36.694000+00:00",
-          "filesize": 93478
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145438-61d23b81/modcontra2016.xlsx",
+          "modified": "2026-11-29T14:54:38.512000+00:00",
+          "filesize": 93367
         },
         {
           "id": "beef1193-82e0-46b4-83aa-639d63a62374",
           "title": "modcontra2015.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150136-a9830bb0/modcontra2015.xlsx",
-          "modified": "2026-11-22T15:01:36.469000+00:00",
-          "filesize": 81640
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145438-3600ffa8/modcontra2015.xlsx",
+          "modified": "2026-11-29T14:54:38.237000+00:00",
+          "filesize": 81709
         },
         {
           "id": "fb76af6a-3504-4b76-b5e1-e5ad2a27eb0d",
           "title": "modcontra2014.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150136-9d24a0f2/modcontra2014.xlsx",
-          "modified": "2026-11-22T15:01:36.249000+00:00",
-          "filesize": 74849
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145438-d5169519/modcontra2014.xlsx",
+          "modified": "2026-11-29T14:54:38.019000+00:00",
+          "filesize": 74890
         },
         {
           "id": "e0cfaf23-de6d-4cc4-b2b0-7a850a76bae6",
           "title": "modcontra2013.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150136-c2b16d65/modcontra2013.xlsx",
-          "modified": "2026-11-22T15:01:36.026000+00:00",
-          "filesize": 59790
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145437-7017a331/modcontra2013.xlsx",
+          "modified": "2026-11-29T14:54:37.777000+00:00",
+          "filesize": 59893
         },
         {
           "id": "c94c7602-923c-46fe-b9f5-027124ace508",
           "title": "modcontra2012.xlsx",
           "format": "xlsx",
-          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261122-150135-711dd353/modcontra2012.xlsx",
-          "modified": "2026-11-22T15:01:35.726000+00:00",
-          "filesize": 47238
+          "url": "https://dados.gov.pt/s/resources/contratos-publicos-portal-base-impic-modificacoes-contratuais-de-2012-a-2026/20261129-145437-e1edff09/modcontra2012.xlsx",
+          "modified": "2026-11-29T14:54:37.541000+00:00",
+          "filesize": 47204
         },
         {
           "id": "54f99ee8-abbc-411b-b38f-f5221118a95d",
