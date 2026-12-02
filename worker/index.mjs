@@ -189,35 +189,85 @@ export default {
 
     if (request.method === "POST" && url.pathname === "/api/sabi/import") {
       const body = await request.json().catch(() => null);
-      if (!body || !Array.isArray(body.records) || body.records.length > 200) return json({ ok: false, error: "Importa até 200 registos SABI de cada vez." }, 400);
-      const inserts = [];
-      const companyUpdates = new Set();
-      let skipped = 0;
+      if (!body || !Array.isArray(body.records) || body.records.length > 200) return json({ ok: false, error: "Importa até 200 linhas SABI de cada vez." }, 400);
+      const inserts = [], companyUpdates = new Map(), results = [];
+      let skipped = 0, imported = 0, notFound = 0, noDecisionMaker = 0;
       for (const item of body.records) {
         const nif = typeof item?.nif === "string" ? item.nif.replace(/[^0-9]/g, "") : "";
-        const fullName = typeof item?.full_name === "string" ? item.full_name.trim() : "";
-        if (!/^\d{9}$/.test(nif) || !fullName) { skipped++; continue; }
+        if (!/^\d{9}$/.test(nif)) { skipped++; continue; }
         const found = await env.DB.prepare("SELECT id, qualification_status FROM companies WHERE nif = ? LIMIT 1").bind(nif).first();
-        if (!found || found.qualification_status !== "approved") { skipped++; continue; }
+        if (!found || found.qualification_status !== "approved") {
+          notFound++;
+          results.push({ nif, status: "not_found" });
+          continue;
+        }
+        const fullName = typeof item?.full_name === "string" ? item.full_name.trim() : "";
+        if (!fullName || /there is no directors|no directors.*information/i.test(fullName)) {
+          noDecisionMaker++;
+          companyUpdates.set(found.id, { status: "no_decisor", nif });
+          results.push({ nif, company_id: found.id, status: "no_decisor" });
+          continue;
+        }
         const title = typeof item.job_title === "string" ? item.job_title.trim().slice(0, 120) : "";
         const duplicate = await env.DB.prepare("SELECT id FROM decision_makers WHERE company_id = ? AND full_name = ? AND COALESCE(job_title,'') = ? AND provider = 'SABI' LIMIT 1")
           .bind(found.id, fullName.slice(0, 160), title).first();
-        if (duplicate) { skipped++; continue; }
+        if (duplicate) {
+          skipped++;
+          companyUpdates.set(found.id, { status: "imported", nif });
+          results.push({ nif, company_id: found.id, status: "already_imported" });
+          continue;
+        }
         inserts.push(env.DB.prepare("INSERT INTO decision_makers (id, company_id, full_name, job_title, email, phone, contact_type, review_status, notes, professional_profile_url, source_url, provider) VALUES (?, ?, ?, ?, ?, ?, 'decision_maker', 'pending', ?, ?, ?, 'SABI')")
           .bind(id(), found.id, fullName.slice(0, 160), title || null,
             typeof item.email === "string" ? item.email.trim().slice(0, 200) : null,
             typeof item.phone === "string" ? item.phone.trim().slice(0, 60) : null,
             typeof item.notes === "string" ? item.notes.trim().slice(0, 1000) : "Importado do SABI; aguarda validação manual.",
-            typeof item.profile_url === "string" ? item.profile_url.trim().slice(0, 500) : null,
-            typeof item.source_url === "string" ? item.source_url.trim().slice(0, 500) : null));
-        companyUpdates.add(found.id);
+            null, null));
+        imported++;
+        companyUpdates.set(found.id, { status: "imported", nif });
+        results.push({ nif, company_id: found.id, status: "imported" });
       }
-      if (inserts.length) {
-        const updates = [...companyUpdates].map(companyId => env.DB.prepare("UPDATE companies SET contact_research_status = 'sabi_imported', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(companyId));
-        await env.DB.batch(inserts);
-        if (updates.length) await env.DB.batch(updates);
+      const requestedNifs = [...new Set(Array.isArray(body.requested_nifs) ? body.requested_nifs.map(v => String(v || "").replace(/[^0-9]/g, "")).filter(v => /^\d{9}$/.test(v)) : [])];
+      for (const requestedNif of requestedNifs) {
+        const requestedCompany = await env.DB.prepare("SELECT id, qualification_status FROM companies WHERE nif = ? LIMIT 1").bind(requestedNif).first();
+        if (!requestedCompany || requestedCompany.qualification_status !== "approved" || companyUpdates.has(requestedCompany.id)) continue;
+        notFound++;
+        companyUpdates.set(requestedCompany.id, { status: "not_found", nif: requestedNif });
+        results.push({ nif: requestedNif, company_id: requestedCompany.id, status: "not_found" });
       }
-      return json({ ok: true, imported: inserts.length, skipped, companies_updated: companyUpdates.size });
+      if (inserts.length) await env.DB.batch(inserts);
+      const updates = [...companyUpdates.entries()].map(([companyId, info]) =>
+        env.DB.prepare("UPDATE companies SET contact_research_status = CASE WHEN ? = 'imported' THEN 'sabi_imported' ELSE 'sabi_pending' END, sabi_import_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
+          .bind(info.status, info.status, companyId));
+      if (updates.length) await env.DB.batch(updates);
+      return json({ ok: true, imported, skipped, not_found: notFound, no_decisor: noDecisionMaker, companies_updated: companyUpdates.size, results });
+    }
+
+    if (request.method === "POST" && url.pathname === "/api/sabi/bulk-action") {
+      const body = await request.json().catch(() => null);
+      const companyIds = [...new Set(Array.isArray(body?.company_ids) ? body.company_ids.filter(v => typeof v === "string").slice(0, 200) : [])];
+      const action = body?.action;
+      if (!companyIds.length || !["qualify", "reject"].includes(action)) return json({ ok: false, error: "Seleciona empresas e uma ação válida." }, 400);
+      const statements = [], outcomes = [];
+      for (const companyId of companyIds) {
+        const company = await env.DB.prepare("SELECT id, nif, qualification_status, sabi_import_status FROM companies WHERE id = ? LIMIT 1").bind(companyId).first();
+        if (!company || company.qualification_status !== "approved") { outcomes.push({ company_id: companyId, status: "not_eligible" }); continue; }
+        if (action === "qualify") {
+          const people = await env.DB.prepare("SELECT id FROM decision_makers WHERE company_id = ? AND provider = 'SABI' AND review_status = 'pending' LIMIT 100").bind(companyId).all();
+          if (!people.results?.length) { outcomes.push({ company_id: companyId, status: "no_decision_maker" }); continue; }
+          for (const person of people.results) statements.push(env.DB.prepare("UPDATE decision_makers SET review_status = 'selected' WHERE id = ?").bind(person.id));
+          statements.push(env.DB.prepare("UPDATE companies SET potential_client_at = COALESCE(potential_client_at, CURRENT_TIMESTAMP), lead_source = 'sabi', contact_research_status = 'decision_maker_found', updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(companyId));
+          statements.push(env.DB.prepare("INSERT INTO company_events (id, company_id, event_type, summary) VALUES (?, ?, 'decision_maker_validated', 'Decisores SABI validados em massa; empresa promovida a Potenciais clientes.')").bind(id(), companyId));
+          outcomes.push({ company_id: companyId, status: "qualified" });
+        } else {
+          statements.push(env.DB.prepare("UPDATE companies SET qualification_status = 'rejected', qualification_notes = 'Excluída em massa após validação SABI.', potential_client_at = NULL, lead_source = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = ?").bind(companyId));
+          statements.push(env.DB.prepare("UPDATE decision_makers SET review_status = 'pending' WHERE company_id = ? AND review_status = 'selected'").bind(companyId));
+          statements.push(env.DB.prepare("INSERT INTO company_events (id, company_id, event_type, summary) VALUES (?, ?, 'qualification_changed', 'Empresa excluída em massa a partir da fila SABI.')").bind(id(), companyId));
+          outcomes.push({ company_id: companyId, status: "rejected" });
+        }
+      }
+      if (statements.length) await env.DB.batch(statements);
+      return json({ ok: true, action, outcomes, changed: outcomes.filter(x => ["qualified","rejected"].includes(x.status)).length });
     }
 
     if (request.method === "GET" && url.pathname === "/api/potential-clients") {
@@ -251,7 +301,7 @@ export default {
       }
       const where = filters.length ? `WHERE ${filters.join(" AND ")}` : "";
       const result = await env.DB.prepare(
-        `SELECT id, nif, name, municipality, district, sector, evidence_type, qualification_status, qualification_notes, customer_status, contacted_status, active_process_status, commercial_notes, commercial_status, source_url, last_seen_at, linkedin_company_url, linkedin_status, contact_research_status, lead_source, potential_client_at FROM companies ${where} ORDER BY last_seen_at DESC LIMIT ?`
+        `SELECT id, nif, name, municipality, district, sector, evidence_type, qualification_status, qualification_notes, customer_status, contacted_status, active_process_status, commercial_notes, commercial_status, source_url, last_seen_at, linkedin_company_url, linkedin_status, contact_research_status, lead_source, potential_client_at, sabi_import_status FROM companies ${where} ORDER BY last_seen_at DESC LIMIT ?`
       ).bind(...values, limit).all();
       return json({ ok: true, companies: result.results || [] });
     }

@@ -34,7 +34,9 @@ Transformar dados de contratação pública portuguesa em empresas e decisores i
 - Um decisor só promove a empresa para Potenciais clientes depois de ser validado pelo utilizador.
 - Se não for encontrado decisor no LinkedIn, marcar a empresa como pendente de SABI.
 - Disponibilizar cópia em massa dos NIFs das empresas pendentes de SABI.
-- Permitir importar resultados SABI em CSV, com uma pessoa por linha e NIF da empresa.
+- Permitir importar resultados SABI em Excel (.xls/.xlsx) ou CSV, com uma pessoa por linha e NIF da empresa.
+- Mostrar na fila, sem abrir a ficha, se cada empresa teve decisores importados, foi encontrada sem decisor ou não surgiu nos resultados SABI.
+- Permitir selecionar empresas em massa para promover decisores SABI pendentes a validados e enviar a empresa para Potenciais clientes, ou rejeitar a empresa preservando o histórico.
 - Associar os resultados importados pelo NIF; registos sem empresa correspondente, empresa não aprovada ou dados incompletos são ignorados e contabilizados.
 - Todos os decisores importados do SABI ficam pendentes de validação manual.
 
@@ -88,7 +90,9 @@ Transformar dados de contratação pública portuguesa em empresas e decisores i
 3. Uma empresa aprovada permite abrir pesquisas LinkedIn e guardar o URL da página da empresa.
 4. Um decisor registado e validado promove a empresa para Potenciais clientes.
 5. Uma empresa sem decisor pode ser marcada para SABI e o NIF entra na cópia em massa.
-6. Um CSV SABI pode ser importado e os decisores ficam pendentes de validação.
-7. Validar um decisor proveniente do SABI promove a empresa para Potenciais clientes.
-8. Rejeitar mantém a empresa na aba Rejeitados; requalificar devolve-a à Identificação.
-9. A identidade por NIF e o histórico são preservados.
+6. Um Excel (.xls/.xlsx) ou CSV SABI pode ser importado, com decisores e contactos associados pelo NIF.
+7. A fila SABI mostra resultados importados, empresas sem decisor e NIFs sem correspondência, sem obrigar a abrir a ficha.
+8. A checklist permite qualificar em massa empresas com decisores SABI importados; esta ação representa validação manual explícita do utilizador.
+9. Excluir em massa move as empresas para Rejeitados sem apagar a identidade nem o histórico.
+10. Validar individualmente um decisor proveniente do SABI também promove a empresa para Potenciais clientes.
+11. Rejeitar mantém a empresa na aba Rejeitados; requalificar devolve-a à Identificação.

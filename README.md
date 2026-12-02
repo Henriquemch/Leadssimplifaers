@@ -13,7 +13,7 @@ Consultar [FUNCTIONAL_SPEC.md](./FUNCTIONAL_SPEC.md) para o fluxo aprovado, esta
 3. **Potenciais clientes** — empresas com pelo menos um decisor validado.
 4. **Rejeitados** — arquivo independente com possibilidade de requalificação.
 
-Quando não se encontra um decisor no LinkedIn, a empresa fica pendente de SABI. O LeadPilot permite copiar os NIFs em massa, importar um CSV exportado do SABI e validar manualmente os gestores/administradores antes de promover a empresa.
+Quando não se encontra um decisor no LinkedIn, a empresa fica pendente de SABI. O LeadPilot permite copiar os NIFs em massa, importar Excel (.xls/.xlsx) ou CSV exportado do SABI, consultar o resultado por empresa e validar os gestores/administradores antes de promover a empresa.
 
 ## Dados de contratação pública
 
