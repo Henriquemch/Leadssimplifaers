@@ -91,8 +91,8 @@ Transformar dados de contratação pública portuguesa em empresas e decisores i
 4. Um decisor registado e validado promove a empresa para Potenciais clientes.
 5. Uma empresa sem decisor pode ser marcada para SABI e o NIF entra na cópia em massa.
 6. Um Excel (.xls/.xlsx) ou CSV SABI pode ser importado, com decisores e contactos associados pelo NIF.
-7. A fila SABI mostra resultados importados, empresas sem decisor e NIFs sem correspondência; permite ações em massa com checklist.
-8. Qualificar promove apenas empresas com decisores SABI importados; excluir move para Rejeitados sem apagar histórico.
-7. Validar um decisor proveniente do SABI promove a empresa para Potenciais clientes.
-8. Rejeitar mantém a empresa na aba Rejeitados; requalificar devolve-a à Identificação.
-9. A identidade por NIF e o histórico são preservados.
+7. A fila SABI mostra resultados importados, empresas sem decisor e NIFs sem correspondência, sem obrigar a abrir a ficha.
+8. A checklist permite qualificar em massa empresas com decisores SABI importados; esta ação representa validação manual explícita do utilizador.
+9. Excluir em massa move as empresas para Rejeitados sem apagar a identidade nem o histórico.
+10. Validar individualmente um decisor proveniente do SABI também promove a empresa para Potenciais clientes.
+11. Rejeitar mantém a empresa na aba Rejeitados; requalificar devolve-a à Identificação.
