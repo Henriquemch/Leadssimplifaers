@@ -46,3 +46,28 @@ test("SABI CSV parser maps the manager name, not the company name", async () => 
   assert.equal(rows[0].job_title, "Administrador");
   assert.equal(rows[0].email, "joao@exemplo.pt");
 });
+
+
+test("SABI export headers map decisor, role, email and telephone", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf("function normalizeSabiRows(rows){");
+  const end = html.indexOf("async function readSabiFile(file)", start);
+  assert.ok(start >= 0 && end > start);
+  const helpers = html.slice(start, end) + "; return { parseSabiCsv };";
+  const { parseSabiCsv } = new Function(helpers)();
+  const csv = [
+    "Product name,,SABI Informa,,",
+    "Results,,,,",
+    ",Company Name,NIF Code,Telephone,email portugal,DM Full name,DM Job title",
+    ",Empresa Exemplo,501234567,+351 912345678,teste@empresa.pt,João Silva,Sócio Gerente",
+    ",Empresa Sem Decisor,501234568,,,,There is no Directors / managers / contacts information for this company,"
+  ].join("\\n");
+  const rows = parseSabiCsv(csv);
+  assert.equal(rows.length, 2);
+  assert.equal(rows[0].nif, "501234567");
+  assert.equal(rows[0].full_name, "João Silva");
+  assert.equal(rows[0].job_title, "Sócio Gerente");
+  assert.equal(rows[0].email, "teste@empresa.pt");
+  assert.equal(rows[0].phone, "+351 912345678");
+  assert.equal(rows[1].full_name, "");
+});
