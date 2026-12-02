@@ -126,7 +126,7 @@ function renderSabiQueue(){
  $("sabiBulkQualify").onclick=()=>bulk("qualify");$("sabiBulkReject").onclick=()=>bulk("reject");
 }
 function normalizeSabiRows(rows){
- const norm=s=>String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
  const headers=(rows[0]||[]).map(norm);
  const find=aliases=>{for(const a of aliases){const i=headers.findIndex(h=>h===norm(a));if(i>=0)return i}for(const a of aliases){const i=headers.findIndex(h=>h.includes(norm(a)));if(i>=0)return i}return -1};
  const nifI=find(["NIF Code","NIF","NIF empresa","Tax ID"]);
@@ -136,18 +136,18 @@ function normalizeSabiRows(rows){
  const phoneI=find(["Telephone","Telefone","Telemóvel","Phone"]);
  if(nifI<0)throw new Error("Não encontrei a coluna NIF Code/NIF no ficheiro SABI.");
  if(nameI<0)throw new Error("Não encontrei a coluna DM Full name/Nome do decisor.");
- return rows.slice(1).map(r=>{const name=String(r[nameI]??"").trim();return {nif:String(r[nifI]??"").replace(/\\D/g,""),full_name:/there is no directors|no directors.*information/i.test(name)?"":name,job_title:roleI>=0?String(r[roleI]??"").trim():"",email:emailI>=0?String(r[emailI]??"").trim():"",phone:phoneI>=0?String(r[phoneI]??"").trim():""}}).filter(r=>r.nif.length===9);
+ return rows.slice(1).map(r=>{const name=String(r[nameI]??"").trim();return {nif:String(r[nifI]??"").replace(/\D/g,""),full_name:/there is no directors|no directors.*information/i.test(name)?"":name,job_title:roleI>=0?String(r[roleI]??"").trim():"",email:emailI>=0?String(r[emailI]??"").trim():"",phone:phoneI>=0?String(r[phoneI]??"").trim():""}}).filter(r=>r.nif.length===9);
 }
 function parseSabiCsv(text){
- const clean=text.replace(/^\\uFEFF/,"");const first=clean.split(/\\r?\\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ const clean=text.replace(/^\uFEFF/,"");const first=clean.split(/\r?\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
  const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<clean.length;i++){const ch=clean[i];if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(field);field=""}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&clean[i+1]==="\\n")i++;row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field=""}else field+=ch}
+ for(let i=0;i<clean.length;i++){const ch=clean[i];if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(field);field=""}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&clean[i+1]==="\n")i++;row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field=""}else field+=ch}
  row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);
  const headerIndex=rows.findIndex(r=>r.some(v=>normalizeSabiHeader(v)==="nifcode"||normalizeSabiHeader(v)==="nif"));
  if(headerIndex<0)throw new Error("Não encontrei a linha de cabeçalhos do SABI no CSV.");
  return normalizeSabiRows(rows.slice(headerIndex));
 }
-function normalizeSabiHeader(s){return String(s||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function normalizeSabiHeader(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
 async function readSabiFile(file){
  const ext=file.name.toLowerCase().split(".").pop();
  if(ext==="csv")return parseSabiCsv(await file.text());
