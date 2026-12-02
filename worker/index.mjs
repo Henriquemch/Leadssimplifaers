@@ -227,10 +227,18 @@ export default {
         companyUpdates.set(found.id, { status: "imported", nif });
         results.push({ nif, company_id: found.id, status: "imported" });
       }
+      const requestedNifs = [...new Set(Array.isArray(body.requested_nifs) ? body.requested_nifs.map(v => String(v || "").replace(/[^0-9]/g, "")).filter(v => /^\\d{9}$/.test(v)) : [])];
+      for (const requestedNif of requestedNifs) {
+        const requestedCompany = await env.DB.prepare("SELECT id, qualification_status FROM companies WHERE nif = ? LIMIT 1").bind(requestedNif).first();
+        if (!requestedCompany || requestedCompany.qualification_status !== "approved" || companyUpdates.has(requestedCompany.id)) continue;
+        notFound++;
+        companyUpdates.set(requestedCompany.id, { status: "not_found", nif: requestedNif });
+        results.push({ nif: requestedNif, company_id: requestedCompany.id, status: "not_found" });
+      }
       if (inserts.length) await env.DB.batch(inserts);
       const updates = [...companyUpdates.entries()].map(([companyId, info]) =>
         env.DB.prepare("UPDATE companies SET contact_research_status = CASE WHEN ? = 'imported' THEN 'sabi_imported' ELSE 'sabi_pending' END, sabi_import_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-          .bind(info.status, info.status, companyId));
+          .bind(info.status === "imported" ? "imported" : info.status, info.status === "imported" ? "sabi_imported" : "sabi_pending", companyId));
       if (updates.length) await env.DB.batch(updates);
       return json({ ok: true, imported, skipped, not_found: notFound, no_decisor: noDecisionMaker, companies_updated: companyUpdates.size, results });
     }
