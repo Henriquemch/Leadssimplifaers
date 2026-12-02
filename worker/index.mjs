@@ -238,7 +238,7 @@ export default {
       if (inserts.length) await env.DB.batch(inserts);
       const updates = [...companyUpdates.entries()].map(([companyId, info]) =>
         env.DB.prepare("UPDATE companies SET contact_research_status = CASE WHEN ? = 'imported' THEN 'sabi_imported' ELSE 'sabi_pending' END, sabi_import_status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?")
-          .bind(info.status === "imported" ? "imported" : info.status, info.status === "imported" ? "sabi_imported" : "sabi_pending", companyId));
+          .bind(info.status, info.status, companyId));
       if (updates.length) await env.DB.batch(updates);
       return json({ ok: true, imported, skipped, not_found: notFound, no_decisor: noDecisionMaker, companies_updated: companyUpdates.size, results });
     }
