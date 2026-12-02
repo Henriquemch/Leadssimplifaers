@@ -162,11 +162,13 @@ async function importSabiCsv(){
  const input=$("sabiCsvFile"),status=$("sabiImportStatus"),file=input.files?.[0];if(!file){status.textContent="Seleciona primeiro um ficheiro Excel ou CSV exportado do SABI.";return}
  status.textContent="A ler e validar o ficheiro…";
  try{
-  const records=await readSabiFile(file);if(!records.length)throw new Error("Não encontrei linhas com NIF válido no ficheiro.");
-  const requestedNifs=state.companies.filter(c=>c.qualification_status==="approved"&&c.contact_research_status==="sabi_pending").map(c=>c.nif).filter(Boolean);
-  let imported=0,skipped=0,notFound=0,noDecisor=0;
-  for(let i=0;i<records.length;i+=200){const result=await api("/api/sabi/import",{method:"POST",body:JSON.stringify({records:records.slice(i,i+200),requested_nifs:i===0?requestedNifs:[]})});imported+=result.imported||0;skipped+=result.skipped||0;notFound+=result.not_found||0;noDecisor+=result.no_decisor||0}
-  await loadCompanies();status.textContent="Importação concluída: "+imported+" decisores importados; "+noDecisor+" empresas encontradas sem decisor; "+notFound+" NIFs sem correspondência no SABI; "+skipped+" linhas ignoradas/duplicadas.";
+  const records=await readSabiFile(file);
+  if(records.length>200)throw new Error("Este ficheiro contém mais de 200 linhas com NIF. Divide a exportação em ficheiros de até 200 empresas para validar os resultados corretamente.");
+  const requestedNifs=state.companies.filter(c=>c.qualification_status==="approved"&&c.contact_research_status==="sabi_pending"&&(c.sabi_import_status||"pending")==="pending").map(c=>c.nif).filter(Boolean);
+  if(!records.length&&!requestedNifs.length)throw new Error("Não existem linhas com NIF nem empresas pendentes de pesquisa SABI.");
+  const result=await api("/api/sabi/import",{method:"POST",body:JSON.stringify({records,requested_nifs:requestedNifs})});
+  await loadCompanies();
+  status.textContent="Importação concluída: "+(result.imported||0)+" decisores importados; "+(result.no_decisor||0)+" empresas encontradas sem decisor; "+(result.not_found||0)+" NIFs sem correspondência no SABI; "+(result.skipped||0)+" linhas ignoradas/duplicadas.";
  }catch(e){status.textContent="Erro na importação: "+e.message}
 }
 $("copySabiNifs").onclick=async()=>{const rows=state.companies.filter(c=>c.qualification_status==="approved"&&c.contact_research_status==="sabi_pending"&&(c.sabi_import_status||"pending")==="pending");const nifs=[...new Set(rows.map(c=>c.nif).filter(Boolean))];if(!nifs.length){$("sabiImportStatus").textContent="Não existem NIFs pendentes para copiar.";return}try{await navigator.clipboard.writeText(nifs.join("\n"));$("sabiImportStatus").textContent=nifs.length+" NIFs copiados. Cola-os na pesquisa em massa do SABI."}catch(e){$("sabiImportStatus").textContent="Não foi possível copiar automaticamente. NIFs: "+nifs.join("\n")}};
