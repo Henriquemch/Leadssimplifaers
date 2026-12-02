@@ -61,7 +61,7 @@ test("SABI export headers map decisor, role, email and telephone", async () => {
     ",Company Name,NIF Code,Telephone,email portugal,DM Full name,DM Job title",
     ",Empresa Exemplo,501234567,+351 912345678,teste@empresa.pt,João Silva,Sócio Gerente",
     ",Empresa Sem Decisor,501234568,,,,There is no Directors / managers / contacts information for this company,"
-  ].join("\\n");
+  ].join("\n");
   const rows = parseSabiCsv(csv);
   assert.equal(rows.length, 2);
   assert.equal(rows[0].nif, "501234567");
