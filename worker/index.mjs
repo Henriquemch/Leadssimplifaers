@@ -227,7 +227,7 @@ export default {
         companyUpdates.set(found.id, { status: "imported", nif });
         results.push({ nif, company_id: found.id, status: "imported" });
       }
-      const requestedNifs = [...new Set(Array.isArray(body.requested_nifs) ? body.requested_nifs.map(v => String(v || "").replace(/[^0-9]/g, "")).filter(v => /^\\d{9}$/.test(v)) : [])];
+      const requestedNifs = [...new Set(Array.isArray(body.requested_nifs) ? body.requested_nifs.map(v => String(v || "").replace(/[^0-9]/g, "")).filter(v => /^\d{9}$/.test(v)) : [])];
       for (const requestedNif of requestedNifs) {
         const requestedCompany = await env.DB.prepare("SELECT id, qualification_status FROM companies WHERE nif = ? LIMIT 1").bind(requestedNif).first();
         if (!requestedCompany || requestedCompany.qualification_status !== "approved" || companyUpdates.has(requestedCompany.id)) continue;
