@@ -211,12 +211,13 @@ hr{border:0;border-top:1px solid #293952}
 
 <div class="panel" id="people-panel"><b>LinkedIn e decisores</b><p class="muted small">Pesquisa a página da empresa e regista um ou vários contactos. A aprovação é feita ao nível da empresa; todos os contactos associados acompanham a aprovação.</p><div id="peoplePanel" class="muted">Seleciona uma empresa para iniciar a pesquisa no LinkedIn.</div></div>
 <div class="panel" id="sabi-queue-panel"><div class="row"><div><b>Empresas sem decisor identificado — SABI</b><div class="muted small">Os NIFs das empresas que não avançaram pelo LinkedIn ficam aqui para pesquisa manual em massa no SABI.</div></div><div class="fit"><button id="copySabiNifs" class="secondary" type="button">Copiar NIFs para SABI</button></div></div><div id="sabiQueueList" class="muted small" style="margin-top:10px">Ainda não existem empresas pendentes de pesquisa no SABI.</div><div id="copySabiStatus" class="small muted" style="margin-top:8px">Marca como “Não encontrei decisor” as empresas que não conseguiste identificar no LinkedIn; depois copia todos os NIFs daqui.</div></div>
-<div class="panel" id="sabi-import-panel"><b>Importar resultados do SABI</b><p class="muted small">Exporta os resultados do SABI em CSV, com uma pessoa por linha e o NIF da empresa. Os contactos ficam associados à empresa; passam para Potenciais clientes quando aprovares a empresa.</p><div class="row"><input id="sabiCsvFile" type="file" accept=".csv,text/csv"><button id="importSabiCsv" type="button">Importar CSV</button></div><div id="sabiImportStatus" class="small muted" style="margin-top:8px"></div></div>
+<div class="panel" id="sabi-import-panel"><b>Importar resultados do SABI</b><p class="muted small">Importa diretamente o Excel (.xls/.xlsx) ou CSV exportado do SABI. Os contactos são associados pelo NIF da empresa e ficam pendentes de validação.</p><div class="row"><input id="sabiCsvFile" type="file" accept=".xls,.xlsx,.csv,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><button id="importSabiCsv" type="button">Importar ficheiro SABI</button></div><div id="sabiImportStatus" class="small muted" style="margin-top:8px"></div></div>
 </section>
 <section id="tab-potential" class="tabview hidden"><div class="panel"><div class="row"><div><b>Potenciais clientes</b><div class="muted small">Empresas com pelo menos um decisor validado por ti, através do LinkedIn ou do SABI.</div></div><button id="refreshPotential" class="secondary fit" type="button">Atualizar</button></div><div class="row potential-bulk-toolbar" style="margin-top:16px;justify-content:space-between;align-items:center"><label class="potential-select-all" style="display:flex;align-items:center;gap:9px;flex:0 0 auto"><input id="selectAllPotential" type="checkbox" style="width:17px;height:17px;accent-color:#7195ff"><span class="small">Selecionar todas</span></label><div class="row" style="justify-content:flex-end;align-items:center;gap:12px"><span id="potentialSelectionCount" class="muted small">0 selecionadas</span><button id="exportSelectedPotential" class="secondary fit" type="button" disabled>Exportar contactos (CSV)</button><button id="deleteSelectedPotential" class="danger fit" type="button" disabled>Eliminar selecionadas</button></div></div><div id="potentialClientsList" style="margin-top:12px">A carregar potenciais clientes…</div></div><div id="potentialCompanyDetail" class="hidden"></div></section>
 <section id="tab-rejected" class="tabview hidden"><div class="panel"><div class="row"><div><b>Empresas rejeitadas</b><div class="muted small">Arquivo independente. Podes consultar o motivo e requalificar uma empresa quando fizer sentido.</div></div><button id="refreshRejected" class="secondary fit" type="button">Atualizar</button></div><div id="rejectedCompaniesList" style="margin-top:12px">A carregar empresas rejeitadas…</div></div></section>
 <section id="tab-backoffice" class="tabview hidden"><div class="panel"><b>Gestão de exclusões</b><p class="muted small">Bloqueia NIFs de clientes atuais, processos ativos, duplicados ou empresas que não devem voltar a aparecer na prospeção.</p><div class="fields"><div class="field"><label>NIF</label><input id="excludeNif" maxlength="9" inputmode="numeric" placeholder="9 dígitos"></div><div class="field"><label>Empresa (opcional)</label><input id="excludeName" maxlength="200"></div><div class="field"><label>Motivo</label><select id="excludeReason"><option value="current_customer">Cliente atual</option><option value="active_process">Processo ativo</option><option value="do_not_contact">Não contactar</option><option value="duplicate">Duplicado</option><option value="other">Outro</option></select></div><div class="field"><label>Notas</label><input id="excludeNotes" maxlength="500"></div></div><button id="addExclusion">Adicionar exclusão</button><div id="exclusionStatus" class="small muted"></div></div><div class="panel"><div class="row"><b>Exclusões registadas</b><button class="secondary fit" id="refreshExclusions">Atualizar</button></div><div id="exclusionList" class="muted small">Abre este separador para carregar.</div></div></section>
 </div></main></div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const API="/api/leadpilot";
 const state={companies:[],selected:null,tab:"search",potentialRecords:[],potentialSelected:[]};
@@ -449,30 +450,38 @@ async function openSabiCompany(id){
  slot.innerHTML='<b>Ficha para validação SABI</b><div id="sabi-company-slot" class="ident-inline open"></div>';
  await renderIdentification();const target=$("sabi-company-slot");["identification-overview-panel","people-panel"].forEach(panelId=>{const node=$(panelId);if(node)target.appendChild(node)});
 }
+function normalizeSabiHeader(value){
+ return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+function normalizeSabiRows(rows){
+ const headerIndex=rows.findIndex(row=>row.some(cell=>["nifcode","nif","nifempresa","taxid"].includes(normalizeSabiHeader(cell))));
+ if(headerIndex<0)throw new Error("Não encontrei a linha de cabeçalhos do SABI (NIF Code/NIF).");
+ const table=rows.slice(headerIndex),headers=table[0].map(normalizeSabiHeader);
+ const find=aliases=>{for(const alias of aliases){const i=headers.indexOf(normalizeSabiHeader(alias));if(i>=0)return i}for(const alias of aliases){const key=normalizeSabiHeader(alias);const i=headers.findIndex(h=>h.includes(key));if(i>=0)return i}return -1};
+ const nifI=find(["NIF Code","NIF","NIF empresa","Tax ID"]),nameI=find(["DM Full name","Nome completo","Nome do administrador","Nome do gerente","Nome do gestor","Administrador","Gerente","Gestor","Decisor"]),roleI=find(["DM Job title","Cargo","Função","Job title"]),emailI=find(["email portugal","email","correio eletrónico"]),phoneI=find(["Telephone","Telefone","Telemóvel","Phone"]);
+ if(nifI<0||nameI<0)throw new Error("Não encontrei as colunas NIF Code e DM Full name (nome do decisor) no ficheiro.");
+ return table.slice(1).map(row=>{const rawName=String(row[nameI]??"").trim();return {nif:String(row[nifI]??"").replace(/\\D/g,""),full_name:/there is no directors|no directors.*information/i.test(rawName)?"":rawName,job_title:roleI>=0?String(row[roleI]??"").trim():"",email:emailI>=0?String(row[emailI]??"").trim():"",phone:phoneI>=0?String(row[phoneI]??"").trim():""}}).filter(row=>row.nif.length===9&&row.full_name);
+}
 function parseSabiCsv(text){
- const clean=text.replace(/^\uFEFF/,"");const first=clean.split(/\r?\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ const clean=text.replace(/^\\uFEFF/,"");const first=clean.split(/\\r?\\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
  const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<clean.length;i++){const ch=clean[i];if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(field);field=""}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&clean[i+1]==="\n")i++;row.push(field);if(row.some(v=>v.trim()))rows.push(row);row=[];field=""}else field+=ch}
- row.push(field);if(row.some(v=>v.trim()))rows.push(row);if(rows.length<2)throw new Error("O CSV não contém linhas de dados.");
- const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
- const headers=rows[0].map(norm);
- const find=aliases=>{for(const alias of aliases){const exact=headers.findIndex(h=>h===norm(alias));if(exact>=0)return exact}for(const alias of aliases.filter(a=>norm(a)!=="nome")){const partial=headers.findIndex(h=>h.includes(norm(alias)));if(partial>=0)return partial}return headers.findIndex(h=>h==="nome")};
- const nifI=find(["nif","nif empresa","numero contribuinte","contribuinte","tax id"]);
- const nameI=find(["nome completo","nome do administrador","nome do gerente","nome do gestor","administrador","gerente","gestor","responsavel","nome"]);
- const roleI=find(["cargo","funcao","cargo funcao","qualidade","job title"]);
- const emailI=find(["email","correio eletronico","email profissional"]);
- const phoneI=find(["telefone","telemovel","phone"]);
- if(nifI<0||nameI<0)throw new Error("Não encontrei as colunas NIF e Nome/Administrador no CSV.");
- return rows.slice(1).map(r=>({nif:String(r[nifI]||"").replace(/\D/g,""),full_name:String(r[nameI]||"").trim(),job_title:roleI>=0?String(r[roleI]||"").trim():"",email:emailI>=0?String(r[emailI]||"").trim():"",phone:phoneI>=0?String(r[phoneI]||"").trim():""})).filter(r=>r.nif.length===9&&r.full_name);
+ for(let i=0;i<clean.length;i++){const ch=clean[i];if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(field);field=""}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&clean[i+1]==="\\n")i++;row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);row=[];field=""}else field+=ch}
+ row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);return normalizeSabiRows(rows);
+}
+async function readSabiFile(file){
+ const ext=file.name.toLowerCase().split(".").pop();if(ext==="csv")return parseSabiCsv(await file.text());
+ if(!["xls","xlsx"].includes(ext))throw new Error("Formato não suportado. Seleciona .xls, .xlsx ou .csv.");
+ if(!window.XLSX)throw new Error("O leitor de Excel não carregou. Atualiza a página e tenta novamente.");
+ const workbook=XLSX.read(await file.arrayBuffer(),{type:"array",raw:false}),sheetName=workbook.SheetNames.find(name=>normalizeSabiHeader(name)==="results")||workbook.SheetNames[0];
+ if(!sheetName)throw new Error("O ficheiro Excel não contém folhas para importar.");
+ return normalizeSabiRows(XLSX.utils.sheet_to_json(workbook.Sheets[sheetName],{header:1,defval:"",raw:false}));
 }
 async function importSabiCsv(){
- const input=$("sabiCsvFile"),status=$("sabiImportStatus"),file=input.files?.[0];if(!file){status.textContent="Seleciona primeiro um ficheiro CSV exportado do SABI.";return}
+ const input=$("sabiCsvFile"),status=$("sabiImportStatus"),file=input.files?.[0];if(!file){status.textContent="Seleciona primeiro um ficheiro Excel ou CSV exportado do SABI.";return}
  status.textContent="A ler e validar o ficheiro…";
- try{
-  const records=parseSabiCsv(await file.text());if(!records.length)throw new Error("Não encontrei linhas com NIF e nome de decisor válidos.");
-  let imported=0,skipped=0;
-  for(let i=0;i<records.length;i+=200){const result=await api("/api/sabi/import",{method:"POST",body:JSON.stringify({records:records.slice(i,i+200)})});imported+=result.imported||0;skipped+=result.skipped||0}
-  await loadCompanies();status.textContent="Importação concluída: "+imported+" decisores importados; "+skipped+" linhas ignoradas (NIF não encontrado, dados incompletos ou duplicados).";
+ try{const records=await readSabiFile(file);if(!records.length)throw new Error("Não encontrei linhas com NIF válido e nome de decisor. Confirma se a folha Results contém NIF Code e DM Full name.");
+ let imported=0,skipped=0;for(let i=0;i<records.length;i+=200){const result=await api("/api/sabi/import",{method:"POST",body:JSON.stringify({records:records.slice(i,i+200)})});imported+=result.imported||0;skipped+=result.skipped||0}
+ await loadCompanies();status.textContent="Importação concluída: "+imported+" decisores importados; "+skipped+" linhas ignoradas (NIF sem empresa correspondente, dados incompletos ou duplicados).";
  }catch(e){status.textContent="Erro na importação: "+e.message}
 }
 $("copySabiNifs").onclick=async()=>{const rows=state.companies.filter(c=>c.contact_research_status==="sabi_pending");const nifs=[...new Set(rows.map(c=>String(c.nif||"").replace(/\D/g,"")).filter(n=>n.length===9))];const status=$("copySabiStatus");if(!nifs.length){status.textContent="Não existem NIFs pendentes. Nas fichas, seleciona “Não encontrei decisor — enviar NIF para SABI” para colocar empresas nesta lista.";return}try{await navigator.clipboard.writeText(nifs.join("\n"));status.textContent=nifs.length+" NIFs copiados. Cola-os diretamente na pesquisa em massa do SABI."}catch(e){status.textContent="A cópia automática falhou. Seleciona e copia os NIFs: "+nifs.join("\n")}};
