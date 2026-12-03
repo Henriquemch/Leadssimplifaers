@@ -454,11 +454,16 @@ function normalizeSabiHeader(value){
  return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 function normalizeSabiRows(rows){
- const headerIndex=rows.findIndex(row=>row.some(cell=>["nifcode","nif","nifempresa","taxid"].includes(normalizeSabiHeader(cell))));
- if(headerIndex<0)throw new Error("Não encontrei a linha de cabeçalhos do SABI (NIF Code/NIF).");
+ const headerIndex=rows.findIndex(row=>{
+  const cells=row.map(normalizeSabiHeader);
+  const hasNif=cells.some(h=>h.includes("nif")||h.includes("taxid"));
+  const hasPerson=cells.some(h=>h.includes("dmfullname")||h.includes("fullname")||h.includes("administrator")||h.includes("administrador")||h.includes("manager")||h.includes("gerente")||h.includes("decisor")||h==="nome");
+  return hasNif&&hasPerson;
+ });
+ if(headerIndex<0){const sample=rows.slice(0,8).map(r=>r.map(v=>String(v??"").trim()).filter(Boolean).join(" | ")).filter(Boolean).join(" / ").slice(0,500);throw new Error("Não identifiquei os cabeçalhos do SABI. Pré-visualização das primeiras linhas: "+(sample||"folha vazia"))}
  const table=rows.slice(headerIndex),headers=table[0].map(normalizeSabiHeader);
  const find=aliases=>{for(const alias of aliases){const i=headers.indexOf(normalizeSabiHeader(alias));if(i>=0)return i}for(const alias of aliases){const key=normalizeSabiHeader(alias);const i=headers.findIndex(h=>h.includes(key));if(i>=0)return i}return -1};
- const nifI=find(["NIF Code","NIF","NIF empresa","Tax ID"]),nameI=find(["DM Full name","Nome completo","Nome do administrador","Nome do gerente","Nome do gestor","Administrador","Gerente","Gestor","Decisor"]),roleI=find(["DM Job title","Cargo","Função","Job title"]),emailI=find(["email portugal","email","correio eletrónico"]),phoneI=find(["Telephone","Telefone","Telemóvel","Phone"]);
+ const nifI=headers.findIndex(h=>h.includes("nif")||h.includes("taxid")),nameI=find(["DM Full name","Full name","Nome completo","Nome do administrador","Nome do gerente","Nome do gestor","Administrador","Gerente","Gestor","Decisor","Nome"]),roleI=find(["DM Job title","Job title","Cargo","Função"]),emailI=find(["email portugal","email","correio eletrónico"]),phoneI=find(["Telephone","Telefone","Telemóvel","Phone"]);
  if(nifI<0||nameI<0)throw new Error("Não encontrei as colunas NIF Code e DM Full name (nome do decisor) no ficheiro.");
  return table.slice(1).map(row=>{const rawName=String(row[nameI]??"").trim();return {nif:String(row[nifI]??"").replace(/\\D/g,""),full_name:/there is no directors|no directors.*information/i.test(rawName)?"":rawName,job_title:roleI>=0?String(row[roleI]??"").trim():"",email:emailI>=0?String(row[emailI]??"").trim():"",phone:phoneI>=0?String(row[phoneI]??"").trim():""}}).filter(row=>row.nif.length===9&&row.full_name);
 }
