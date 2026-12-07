@@ -229,7 +229,7 @@ function readDiscoveryCache(){
  return {rows:[],searchedAt:null};
 }
 const discoveryCache=readDiscoveryCache();
-const state={companies:[],selected:null,tab:"search",potentialRecords:[],potentialSelected:[],discoveryResults:discoveryCache.rows,discoveryHasRun:Boolean(discoveryCache.searchedAt)};
+const state={companies:[],selected:null,tab:"search",potentialRecords:[],potentialSelected:[],rejectedCompanies:[],discoveryResults:discoveryCache.rows,discoveryHasRun:Boolean(discoveryCache.searchedAt)};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labelStatus=v=>({pending:"Por qualificar",approved:"Aprovada",rejected:"Rejeitada",pending_review:"Por verificar",eligible:"Elegível para prospeção",not_contact:"Não contactar",yes:"Sim",no:"Não",unknown:"Por confirmar"}[v]||v||"—");
@@ -239,7 +239,7 @@ function showStatus(message,kind="status"){const el=$("globalStatus");el.classNa
 document.addEventListener("click",event=>{const button=event.target.closest("[data-jump]");if(!button)return;const target=$(button.dataset.jump);if(target){const panel=target.closest(".panel")||target;panel.scrollIntoView({behavior:"smooth",block:"start"});}});
 function selectCompany(id){state.selected=state.companies.find(c=>c.id===id)||null;if(state.tab==="identification")openIdentificationInline(id);else renderIdentification()}
 function companyTitle(c){return esc(c.name)+(c.nif?" · NIF "+esc(c.nif):"")}
-async function loadCompanies(){const d=await api("/api/companies?limit=500");state.companies=d.companies||[];$("companyCount").textContent=state.companies.length;if(state.selected)state.selected=state.companies.find(c=>c.id===state.selected.id)||null;renderWorkQueue();renderSavedCompanies();renderSabiQueue();renderRejected();await renderPotentialClients();if(state.selected){if(state.tab==="identification")openIdentificationInline(state.selected.id);else renderIdentification()}}
+async function loadRejected(){const d=await api("/api/rejected");state.rejectedCompanies=d.companies||[];renderRejected()}\nasync function loadCompanies(){const [d]=await Promise.all([api("/api/companies?limit=500"),loadRejected()]);state.companies=d.companies||[];$("companyCount").textContent=state.companies.length;if(state.selected)state.selected=state.companies.find(c=>c.id===state.selected.id)||null;renderWorkQueue();renderSavedCompanies();renderSabiQueue();await renderPotentialClients();if(state.selected){if(state.tab==="identification")openIdentificationInline(state.selected.id);else renderIdentification()}}
 function renderWorkQueue(){const root=$("workQueue");if(!root)return;const pending=state.companies.filter(c=>c.qualification_status==="pending").length;const sabi=state.companies.filter(c=>c.contact_research_status==="sabi_pending").length;const people=state.companies.filter(c=>c.contact_research_status==="linkedin_pending").length;root.innerHTML='<div class="row"><b>Fila de trabalho</b><span class="muted small">Ações que dependem de análise ou validação</span></div><div class="grid" style="margin-top:10px"><button class="secondary" type="button" data-queue="identification">'+pending+' empresas por qualificar</button><button class="secondary" type="button" data-queue="identification">'+people+' empresas para pesquisar decisores</button><button class="secondary" type="button" data-queue="identification">'+sabi+' NIFs pendentes no SABI</button></div>';root.querySelectorAll("[data-queue]").forEach(b=>b.onclick=()=>switchTab(b.dataset.queue));}
 function renderSavedCompanies(){
  const host=$("tab-identification");
@@ -359,7 +359,7 @@ async function renderIdentification(){
 function switchTab(tab){state.tab=tab;document.querySelectorAll(".tabview").forEach(el=>el.classList.add("hidden"));$("tab-"+tab).classList.remove("hidden");document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));$("topTitle").textContent=({search:"Pesquisa de empresas",identification:"Identificação",potential:"Potenciais clientes",rejected:"Rejeitados"})[tab]||tab;if(tab==="identification"){renderSavedCompanies();if(state.selected)openIdentificationInline(state.selected.id);}if(tab==="potential")renderPotentialClients();if(tab==="rejected")renderRejected()}
 function renderRejected(){
  const root=$("rejectedCompaniesList");if(!root)return;
- const rows=state.companies.filter(c=>c.qualification_status==="rejected");
+ const rows=state.rejectedCompanies||[];
  root.innerHTML=rows.length?rows.map(c=>'<div class="company"><div><b>'+companyTitle(c)+'</b><div class="muted small">Rejeitada · '+esc(c.updated_at||c.last_seen_at||"")+'</div><div class="muted small">'+esc(c.qualification_notes||"Sem motivo registado")+'</div></div><div class="row"><button class="secondary" data-requalify="'+esc(c.id)+'" type="button">Requalificar</button><button class="secondary" data-open-rejected="'+esc(c.id)+'" type="button">Abrir ficha</button></div></div>').join(""):'<p class="muted">Ainda não existem empresas rejeitadas.</p>';
  root.querySelectorAll("[data-requalify]").forEach(b=>b.onclick=async()=>{try{await api("/api/companies/"+encodeURIComponent(b.dataset.requalify)+"/qualification",{method:"PATCH",body:JSON.stringify({status:"pending",notes:""})});await loadCompanies();showStatus("Empresa devolvida à Identificação para nova análise.","status success")}catch(e){showStatus(e.message,"status error")}});
  root.querySelectorAll("[data-open-rejected]").forEach(b=>b.onclick=()=>{selectCompany(b.dataset.openRejected);switchTab("identification")});
@@ -540,9 +540,8 @@ function renderDiscoveryResults(){
    state.discoveryResults=state.discoveryResults.filter(company=>String(company.nif)!==String(nif));
    persistDiscoveryResults();
    renderDiscoveryResults();
-   await loadCompanies();
-   switchTab("rejected");
-   showStatus("Empresa movida para Rejeitados. O NIF permanece protegido contra duplicações.","status success");
+   await loadRejected();
+   showStatus("Empresa guardada em Rejeitados. Continuas na Pesquisa.","status success");
   }catch(e){b.disabled=false;showStatus(e.message,"status error")}
  });
  root.querySelectorAll("[data-add-lead]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const added=await api("/api/leads",{method:"POST",body:JSON.stringify({nif:b.dataset.addLead})});b.textContent="Adicionado";showStatus("Empresa adicionada ao pipeline de leads.","status success");await loadCompanies();}catch(e){b.disabled=false;showStatus(e.message,"status error")}});
