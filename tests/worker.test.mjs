@@ -485,3 +485,30 @@ test("validating a decision-maker promotes the company to potential clients", as
   assert.equal((await response.json()).promoted, true);
   assert.equal(batchSize, 3);
 });
+
+
+test("excluding a discovery profile creates or marks a rejected company", async () => {
+  const cookie = await adminCookie();
+  let batchStatements = [];
+  const localEnv = {
+    ...env,
+    DB: {
+      prepare(sql) {
+        return { sql, bind(...values) { return { sql, values, async all() {
+          if (sql.includes("SELECT name FROM discovery_profiles")) return { results: [{ name: "Empresa Excluída", source_url: "https://base.gov.pt", evidence_type: "awardee" }] };
+          return { results: [] };
+        } }; } };
+      },
+      async batch(statements) { batchStatements = statements; return statements.map(() => ({ success: true })); }
+    }
+  };
+  const response = await app.fetch(new Request("https://leadpilot.test/api/discovery/disqualify", {
+    method: "POST", headers: { cookie, origin: env.APP_ORIGIN, "content-type": "application/json" },
+    body: JSON.stringify({ nif: "501000000" })
+  }), localEnv);
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).disqualified, true);
+  assert.equal(batchStatements.length, 3);
+  assert.ok(batchStatements[1].sql.includes("qualification_status"));
+  assert.ok(batchStatements[1].sql.includes("'rejected'"));
+});
