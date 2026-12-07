@@ -460,7 +460,7 @@ async function openSabiCompany(id){
  await renderIdentification();const target=$("sabi-company-slot");["identification-overview-panel","people-panel"].forEach(panelId=>{const node=$(panelId);if(node)target.appendChild(node)});
 }
 function normalizeSabiHeader(value){
- return String(value??"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+ return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
 }
 function normalizeSabiRows(rows){
  const headerIndex=rows.findIndex(row=>{
@@ -474,10 +474,10 @@ function normalizeSabiRows(rows){
  const find=aliases=>{for(const alias of aliases){const i=headers.indexOf(normalizeSabiHeader(alias));if(i>=0)return i}for(const alias of aliases){const key=normalizeSabiHeader(alias);const i=headers.findIndex(h=>h.includes(key));if(i>=0)return i}return -1};
  const nifI=headers.findIndex(h=>h.includes("nif")||h.includes("taxid")),nameI=find(["DM Full name","Full name","Nome completo","Nome do administrador","Nome do gerente","Nome do gestor","Administrador","Gerente","Gestor","Decisor","Nome"]),roleI=find(["DM Job title","Job title","Cargo","Função"]),emailI=find(["email portugal","email","correio eletrónico"]),phoneI=find(["Telephone","Telefone","Telemóvel","Phone"]);
  if(nifI<0||nameI<0)throw new Error("Não encontrei as colunas NIF Code e DM Full name (nome do decisor) no ficheiro.");
- return table.slice(1).map(row=>{const rawName=String(row[nameI]??"").trim();return {nif:String(row[nifI]??"").replace(/\\D/g,""),full_name:/there is no directors|no directors.*information/i.test(rawName)?"":rawName,job_title:roleI>=0?String(row[roleI]??"").trim():"",email:emailI>=0?String(row[emailI]??"").trim():"",phone:phoneI>=0?String(row[phoneI]??"").trim():""}}).filter(row=>row.nif.length===9&&row.full_name);
+ return table.slice(1).map(row=>{const rawName=String(row[nameI]??"").trim();return {nif:String(row[nifI]??"").replace(/\D/g,""),full_name:/there is no directors|no directors.*information/i.test(rawName)?"":rawName,job_title:roleI>=0?String(row[roleI]??"").trim():"",email:emailI>=0?String(row[emailI]??"").trim():"",phone:phoneI>=0?String(row[phoneI]??"").trim():""}}).filter(row=>row.nif.length===9&&row.full_name);
 }
 function parseSabiCsv(text){
- const clean=text.replace(/^\\uFEFF/,"");const first=clean.split(/\\r?\\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ const clean=text.replace(/^\uFEFF/,"");const first=clean.split(/\\r?\\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
  const rows=[];let row=[],field="",quoted=false;
  for(let i=0;i<clean.length;i++){const ch=clean[i];if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(field);field=""}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&clean[i+1]==="\\n")i++;row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);row=[];field=""}else field+=ch}
  row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);return normalizeSabiRows(rows);
