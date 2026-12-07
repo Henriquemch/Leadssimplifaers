@@ -194,7 +194,7 @@ test("adding a BASE profile creates the lead and history in one D1 batch", async
   const response = await app.fetch(new Request("https://leadpilot.test/api/leads", {
     method: "POST",
     headers: { cookie: await adminCookie(), origin: env.APP_ORIGIN, "content-type": "application/json" },
-    body: JSON.stringify({ nif: "501000000" })
+    body: JSON.stringify({ nif: "501000000", reason: "contacted_recently" })
   }), localEnv);
   assert.equal(response.status, 201);
   assert.equal(batchSize, 3);
@@ -510,5 +510,19 @@ test("excluding a discovery profile creates or marks a rejected company", async 
   assert.equal((await response.json()).disqualified, true);
   assert.equal(batchStatements.length, 3);
   assert.ok(batchStatements[1].sql.includes("qualification_status"));
+  assert.ok(batchStatements[1].sql.includes("rejected_reason"));
+  assert.ok(batchStatements[1].sql.includes("rejected_at"));
+  assert.ok(batchStatements[1].values.includes("contacted_recently"));
   assert.ok(batchStatements[1].sql.includes("'rejected'"));
+});
+
+
+test("rejected archive endpoint filters by NIF, reason and rejection date", async () => {
+ let captured="",bound=[];
+ const localEnv={...env,DB:{prepare(sql){captured=sql;return{bind(...values){bound=values;return{async all(){return{results:[]}}}}}}}};
+ const response=await app.fetch(new Request("https://leadpilot.test/api/rejected?nif=501000000&reason=current_customer&date=2026-12-07",{headers:{cookie:await adminCookie()}}),localEnv);
+ assert.equal(response.status,200);
+ assert.ok(captured.includes("rejected_reason"));
+ assert.ok(captured.includes("rejected_at"));
+ assert.deepEqual(bound,["501000000","%501000000%","current_customer","current_customer","2026-12-07","2026-12-07"]);
 });
