@@ -477,10 +477,23 @@ function normalizeSabiRows(rows){
  return table.slice(1).map(row=>{const rawName=String(row[nameI]??"").trim();return {nif:String(row[nifI]??"").replace(/\D/g,""),full_name:/there is no directors|no directors.*information/i.test(rawName)?"":rawName,job_title:roleI>=0?String(row[roleI]??"").trim():"",email:emailI>=0?String(row[emailI]??"").trim():"",phone:phoneI>=0?String(row[phoneI]??"").trim():""}}).filter(row=>row.nif.length===9&&row.full_name);
 }
 function parseSabiCsv(text){
- const clean=text.replace(/^\uFEFF/,"");const first=clean.split(/\\r?\\n/,1)[0];const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
+ const clean=String(text??"").replace(/^\uFEFF/,"");
+ const first=clean.split(/\r?\n/,1)[0];
+ const delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
  const rows=[];let row=[],field="",quoted=false;
- for(let i=0;i<clean.length;i++){const ch=clean[i];if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}else if(ch==='"'){quoted=!quoted}else if(ch===delimiter&&!quoted){row.push(field);field=""}else if((ch==="\\n"||ch==="\\r")&&!quoted){if(ch==="\\r"&&clean[i+1]==="\\n")i++;row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);row=[];field=""}else field+=ch}
- row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);return normalizeSabiRows(rows);
+ for(let i=0;i<clean.length;i++){
+  const ch=clean[i];
+  if(ch==='"'&&quoted&&clean[i+1]==='"'){field+='"';i++}
+  else if(ch==='"'){quoted=!quoted}
+  else if(ch===delimiter&&!quoted){row.push(field);field=""}
+  else if((ch==="\n"||ch==="\r")&&!quoted){
+   if(ch==="\r"&&clean[i+1]==="\n")i++;
+   row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);
+   row=[];field="";
+  }else field+=ch;
+ }
+ row.push(field);if(row.some(v=>String(v).trim()))rows.push(row);
+ return normalizeSabiRows(rows);
 }
 async function readSabiFile(file){
  const ext=file.name.toLowerCase().split(".").pop();if(ext==="csv")return parseSabiCsv(await file.text());
