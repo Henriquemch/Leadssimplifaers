@@ -77,7 +77,7 @@ test("discovery exclusion needs no browser confirmation and stays on the current
   const end = html.indexOf('root.querySelectorAll("[data-add-lead]")', start);
   const handler = html.slice(start, end);
   assert.equal(handler.includes("confirm("), false);
-  assert.doesNotMatch(handler, /switchTab\\(/);
+  assert.equal(handler.includes("switchTab("), false);
   assert.equal(handler.includes("loadRejected()"), true);
 });
 
