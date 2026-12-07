@@ -220,7 +220,16 @@ hr{border:0;border-top:1px solid #293952}
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 const API="/api/leadpilot";
-const state={companies:[],selected:null,tab:"search",potentialRecords:[],potentialSelected:[]};
+const DISCOVERY_CACHE_KEY="leadpilot.discovery-results.v1";
+function readDiscoveryCache(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(DISCOVERY_CACHE_KEY)||"null");
+  if(saved&&Array.isArray(saved.rows))return {rows:saved.rows,searchedAt:saved.searchedAt||null};
+ }catch(e){}
+ return {rows:[],searchedAt:null};
+}
+const discoveryCache=readDiscoveryCache();
+const state={companies:[],selected:null,tab:"search",potentialRecords:[],potentialSelected:[],discoveryResults:discoveryCache.rows,discoveryHasRun:Boolean(discoveryCache.searchedAt)};
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labelStatus=v=>({pending:"Por qualificar",approved:"Aprovada",rejected:"Rejeitada",pending_review:"Por verificar",eligible:"Elegível para prospeção",not_contact:"Não contactar",yes:"Sim",no:"Não",unknown:"Por confirmar"}[v]||v||"—");
@@ -493,23 +502,55 @@ $("copySabiNifs").onclick=async()=>{const rows=state.companies.filter(c=>c.conta
 $("importSabiCsv").onclick=importSabiCsv;
 $("refreshPotential").onclick=renderPotentialClients;
 $("refreshRejected").onclick=async()=>{await loadCompanies();renderRejected()};
-async function boot(){try{const d=await api("/auth/session");if(!d.authenticated){$("login").classList.remove("hidden");return}$("app").classList.remove("hidden");showStatus("Sessão autenticada. A carregar dados guardados.");await loadCompanies();showStatus("Ligação autenticada. Os registos apresentados vêm da base de dados.");}catch(e){$("app").classList.remove("hidden");showStatus("Modo de pré-visualização: API ainda não ligada. Os separadores estão disponíveis, mas pesquisa, gravação e autenticação ficam inativas até configurar o servidor.", "status");$("discoveryResults").innerHTML='<p class="muted">A base de dados ainda não está ligada. Não existem registos disponíveis nesta pré-visualização.</p>';$("companyCount").textContent="—";$("peopleCount").textContent="—"}}
-$("loginForm").onsubmit=async e=>{e.preventDefault();const status=$("loginStatus");status.classList.remove("hidden");status.textContent="A validar acesso…";try{await api("/auth/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("login").classList.add("hidden");$("app").classList.remove("hidden");await loadCompanies();showStatus("Sessão iniciada.");}catch(err){status.textContent=err.message}};
+async function boot(){restoreDiscoveryResults();try{const d=await api("/auth/session");if(!d.authenticated){$("login").classList.remove("hidden");return}$("app").classList.remove("hidden");showStatus("Sessão autenticada. A carregar dados guardados.");await loadCompanies();showStatus("Ligação autenticada. Os registos apresentados vêm da base de dados.");}catch(e){$("app").classList.remove("hidden");showStatus("Modo de pré-visualização: API ainda não ligada. Os separadores estão disponíveis, mas pesquisa, gravação e autenticação ficam inativas até configurar o servidor.", "status");$("companyCount").textContent="—";$("peopleCount").textContent="—"}}
+$("loginForm").onsubmit=async e=>{e.preventDefault();const status=$("loginStatus");status.classList.remove("hidden");status.textContent="A validar acesso…";try{await api("/auth/login",{method:"POST",body:JSON.stringify({password:$("password").value})});$("login").classList.add("hidden");$("app").classList.remove("hidden");restoreDiscoveryResults();await loadCompanies();showStatus("Sessão iniciada.");}catch(err){status.textContent=err.message}};
 $("logout").onclick=async()=>{try{await api("/auth/logout",{method:"POST"})}finally{location.reload()}};
 $("refreshSavedCompanies").onclick=async()=>{try{await loadCompanies();showStatus("Lista de empresas atualizada.")}catch(e){showStatus("Não foi possível atualizar a lista: "+e.message,"status error")}};
 $("discoveryActivityMode").onchange=()=>{$("discoveryActivityLabel").textContent=$("discoveryActivityMode").value==="cpv"?"Código CPV":"Setor / atividade";$("discoveryActivity").placeholder=$("discoveryActivityMode").value==="cpv"?"Ex.: 45000000 ou 45000000-7":"Ex.: limpeza, construção, informática"};
+function persistDiscoveryResults(){
+ try{localStorage.setItem(DISCOVERY_CACHE_KEY,JSON.stringify({rows:state.discoveryResults,searchedAt:Date.now()}));}catch(e){}
+}
+function renderDiscoveryResults(){
+ const root=$("discoveryResults");
+ const rows=state.discoveryResults;
+ if(!rows.length){
+  root.innerHTML=state.discoveryHasRun?'<p class="muted">A última pesquisa não encontrou empresas. Faz uma nova pesquisa para obter outros resultados.</p>':'<p class="muted">Define os critérios e inicia uma pesquisa.</p>';
+  return;
+ }
+ root.innerHTML='<div class="muted small">'+rows.length+' empresas encontradas · máximo 30 · resultados mantidos até iniciares uma nova pesquisa</div>'+rows.map(x=>'<div class="company"><div><b>'+esc(x.name)+'</b><div class="muted small">NIF '+esc(x.nif)+' · '+esc(x.evidence_type)+'</div><div class="pill">'+esc(x.awardee_contract_count)+' contratos ganhos</div><div class="pill">'+esc(x.competitor_contract_count)+' participações como concorrente</div><div class="pill">'+Number(x.awarded_value_total||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"})+' adjudicados</div><div class="muted small">Último contrato: '+esc(x.latest_contract_date||"—")+'</div></div><div class="row"><button class="secondary" data-copy-nif="'+esc(x.nif)+'">Copiar NIF</button><button class="danger" data-disqualify="'+esc(x.nif)+'">Excluir da descoberta</button><button data-add-lead="'+esc(x.nif)+'">Adicionar lead</button></div></div>').join("");
+ root.querySelectorAll("[data-copy-nif]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copyNif);b.textContent="NIF copiado"}catch(e){showStatus("NIF: "+b.dataset.copyNif,"status error")}});
+ root.querySelectorAll("[data-disqualify]").forEach(b=>b.onclick=async()=>{
+  const nif=b.dataset.disqualify;
+  if(!confirm("Excluir esta empresa das próximas pesquisas? O NIF/nome ficam guardados para impedir futuras duplicações."))return;
+  b.disabled=true;
+  try{
+   await api("/api/discovery/disqualify",{method:"POST",body:JSON.stringify({nif})});
+   state.discoveryResults=state.discoveryResults.filter(company=>String(company.nif)!==String(nif));
+   persistDiscoveryResults();
+   renderDiscoveryResults();
+   showStatus("Empresa excluída. A lista restante foi mantida sem nova pesquisa; o registo anti-duplicados foi preservado.","status success");
+  }catch(e){b.disabled=false;showStatus(e.message,"status error")}
+ });
+ root.querySelectorAll("[data-add-lead]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const added=await api("/api/leads",{method:"POST",body:JSON.stringify({nif:b.dataset.addLead})});b.textContent="Adicionado";showStatus("Empresa adicionada ao pipeline de leads.","status success");await loadCompanies();selectCompany(added.company_id);switchTab("identification");}catch(e){b.disabled=false;showStatus(e.message,"status error")}});
+}
+function restoreDiscoveryResults(){
+ if(state.discoveryHasRun)renderDiscoveryResults();
+}
 async function searchDiscovery(){
  const params=new URLSearchParams(); const q=$("discoveryQuery").value.trim(),activity=$("discoveryActivity").value.trim(),mode=$("discoveryActivityMode").value,min=$("discoveryMin").value,max=$("discoveryMax").value,role=$("discoveryRole").value,period=$("discoveryPeriod").value;
  if(q)params.set("q",q);if(activity)params.set(mode==="cpv"?"cpv":"sector",activity);if(min)params.set("min_value",min);if(max)params.set("max_value",max);if(role)params.set("role",role);
  if(period){const since=new Date();since.setMonth(since.getMonth()-Number(period));params.set("from_date",since.toISOString().slice(0,10));}params.set("limit","30");
- const root=$("discoveryResults");root.innerHTML='<p class="muted">A pesquisar no índice BASE…</p>';
- try{const d=await api("/api/discovery/search?"+params.toString());const rows=d.companies||[];
- if(!rows.length){root.innerHTML='<p class="muted">Não foram encontradas empresas com estes critérios. Empresas já adicionadas ou excluídas são automaticamente omitidas.</p>';return}
- root.innerHTML='<div class="muted small">'+rows.length+' empresas encontradas · máximo 30</div>'+rows.map(x=>'<div class="company"><div><b>'+esc(x.name)+'</b><div class="muted small">NIF '+esc(x.nif)+' · '+esc(x.evidence_type)+'</div><div class="pill">'+esc(x.awardee_contract_count)+' contratos ganhos</div><div class="pill">'+esc(x.competitor_contract_count)+' participações como concorrente</div><div class="pill">'+Number(x.awarded_value_total||0).toLocaleString("pt-PT",{style:"currency",currency:"EUR"})+' adjudicados</div><div class="muted small">Último contrato: '+esc(x.latest_contract_date||"—")+'</div></div><div class="row"><button class="secondary" data-copy-nif="'+esc(x.nif)+'">Copiar NIF</button><button class="danger" data-disqualify="'+esc(x.nif)+'">Excluir da descoberta</button><button data-add-lead="'+esc(x.nif)+'">Adicionar lead</button></div></div>').join("");
- root.querySelectorAll("[data-copy-nif]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copyNif);b.textContent="NIF copiado"}catch(e){showStatus("NIF: "+b.dataset.copyNif,"status error")}});
- root.querySelectorAll("[data-disqualify]").forEach(b=>b.onclick=async()=>{const nif=b.dataset.disqualify;if(!confirm("Excluir esta empresa das próximas pesquisas? O NIF/nome ficam guardados para impedir futuras duplicações."))return;b.disabled=true;try{await api("/api/discovery/disqualify",{method:"POST",body:JSON.stringify({nif})});await searchDiscovery();showStatus("Empresa excluída das próximas pesquisas. Registo anti-duplicados preservado.","status success")}catch(e){b.disabled=false;showStatus(e.message,"status error")}});
- root.querySelectorAll("[data-add-lead]").forEach(b=>b.onclick=async()=>{b.disabled=true;try{const added=await api("/api/leads",{method:"POST",body:JSON.stringify({nif:b.dataset.addLead})});b.textContent="Adicionado";showStatus("Empresa adicionada ao pipeline de leads.","status success");await loadCompanies();selectCompany(added.company_id);switchTab("identification");}catch(e){b.disabled=false;showStatus(e.message,"status error")}});
- }catch(e){root.innerHTML='<p class="muted">Pesquisa indisponível: '+esc(e.message)+'</p>'}
+ const button=$("searchBtn");button.disabled=true;showStatus("A executar nova pesquisa. Os resultados atuais permanecem visíveis até a nova pesquisa terminar.");
+ try{
+  const d=await api("/api/discovery/search?"+params.toString());
+  state.discoveryResults=d.companies||[];
+  state.discoveryHasRun=true;
+  persistDiscoveryResults();
+  renderDiscoveryResults();
+  if(!state.discoveryResults.length)showStatus("Pesquisa concluída. Não foram encontradas empresas com estes critérios.","status");
+  else showStatus("Nova pesquisa concluída: "+state.discoveryResults.length+" empresas. A lista fica guardada neste navegador até à próxima pesquisa.","status success");
+ }catch(e){showStatus("Pesquisa indisponível: "+e.message+" A lista anterior foi mantida.","status error")}
+ finally{button.disabled=false}
 }
 
 async function loadExclusions(){
