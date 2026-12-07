@@ -66,9 +66,9 @@ test("adding a discovery lead does not navigate away from the search tab", async
   const end = html.indexOf("\\n}", start);
   assert.ok(start >= 0);
   const handler = html.slice(start, end > start ? end : start + 900);
-  assert.match(handler, /await loadCompanies\\(\\)/);
-  assert.doesNotMatch(handler, /switchTab\\(/);
-  assert.doesNotMatch(handler, /selectCompany\\(/);
+  assert.equal(handler.includes("await loadCompanies()"), true);
+  assert.equal(handler.includes("switchTab("), false);
+  assert.equal(handler.includes("selectCompany("), false);
 });
 
 test("discovery exclusion needs no browser confirmation and stays on the current tab", async () => {
@@ -76,9 +76,9 @@ test("discovery exclusion needs no browser confirmation and stays on the current
   const start = html.indexOf('root.querySelectorAll("[data-disqualify]")');
   const end = html.indexOf('root.querySelectorAll("[data-add-lead]")', start);
   const handler = html.slice(start, end);
-  assert.doesNotMatch(handler, /confirm\\(/);
+  assert.equal(handler.includes("confirm("), false);
   assert.doesNotMatch(handler, /switchTab\\(/);
-  assert.match(handler, /loadRejected\\(\\)/);
+  assert.equal(handler.includes("loadRejected()"), true);
 });
 
 
