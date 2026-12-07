@@ -71,11 +71,23 @@ test("adding a discovery lead does not navigate away from the search tab", async
   assert.doesNotMatch(handler, /selectCompany\\(/);
 });
 
-test("discovery exclusion needs no browser confirmation and opens Rejeitados", async () => {
+test("discovery exclusion needs no browser confirmation and stays on the current tab", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   const start = html.indexOf('root.querySelectorAll("[data-disqualify]")');
   const end = html.indexOf('root.querySelectorAll("[data-add-lead]")', start);
   const handler = html.slice(start, end);
   assert.doesNotMatch(handler, /confirm\\(/);
-  assert.match(handler, /switchTab\\("rejected"\\)/);
+  assert.doesNotMatch(handler, /switchTab\\(/);
+  assert.match(handler, /loadRejected\\(\\)/);
+});
+
+
+test("discovery rejection reasons and rejected archive filters are available", async () => {
+ const html=await readFile(new URL("../index.html",import.meta.url),"utf8");
+ assert.match(html,/data-reject-reason/);
+ assert.match(html,/contacted_recently/);
+ assert.match(html,/current_customer/);
+ assert.match(html,/rejectedNif/);
+ assert.match(html,/rejectedReason/);
+ assert.match(html,/rejectedDate/);
 });
