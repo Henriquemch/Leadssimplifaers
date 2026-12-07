@@ -504,7 +504,7 @@ test("excluding a discovery profile creates or marks a rejected company", async 
   };
   const response = await app.fetch(new Request("https://leadpilot.test/api/discovery/disqualify", {
     method: "POST", headers: { cookie, origin: env.APP_ORIGIN, "content-type": "application/json" },
-    body: JSON.stringify({ nif: "501000000" })
+    body: JSON.stringify({ nif: "501000000", reason: "contacted_recently" })
   }), localEnv);
   assert.equal(response.status, 200);
   assert.equal((await response.json()).disqualified, true);
