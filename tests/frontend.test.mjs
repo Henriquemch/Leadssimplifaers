@@ -103,3 +103,17 @@ test("Lusha role selection is configurable per company and validated before any 
   assert.match(html, /lushaRoleInputs\.filter\(x=>x\.checked\)/);
   assert.match(html, /afterbegin/);
 });
+
+test("Discovery supports commercial rejection and direct CRM contact promotion to Potential Clients", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const worker = await readFile(new URL("../worker/index.mjs", import.meta.url), "utf8");
+  assert.match(html, /no_commercial_value/);
+  assert.match(html, /Sem valor comercial/);
+  assert.match(html, /data-quick-toggle/);
+  assert.match(html, /data-quick-add/);
+  assert.match(html, /Guardar e enviar para Potenciais clientes/);
+  assert.match(html, /\/api\/leads\/quick-promote/);
+  assert.match(worker, /no_commercial_value: "Sem valor comercial"/);
+  assert.match(worker, /\/api\/leads\/quick-promote/);
+  assert.match(worker, /review_status,provider\) VALUES \(\?,\?,\?,\?,\?,\?,'decision_maker','selected'/);
+});
