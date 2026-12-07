@@ -173,9 +173,9 @@ export default {
     }
     if (request.method === "POST" && url.pathname === "/api/leads/quick-promote") {
       const body = await request.json().catch(() => null);
-      const nif = typeof body?.nif === "string" ? body.nif.replace(/\\D/g, "") : "";
+      const nif = typeof body?.nif === "string" ? body.nif.replace(/\D/g, "") : "";
       const contacts = Array.isArray(body?.contacts) ? body.contacts.slice(0, 20) : [];
-      if (!/^\\d{9}$/.test(nif)) return json({ ok: false, error: "NIF inválido." }, 400);
+      if (!/^\d{9}$/.test(nif)) return json({ ok: false, error: "NIF inválido." }, 400);
       if (!contacts.length || contacts.some(p => !p || typeof p.full_name !== "string" || !p.full_name.trim() || typeof p.phone !== "string" || !p.phone.trim())) return json({ ok: false, error: "Adiciona pelo menos um decisor com nome e telefone." }, 400);
       const found = await env.DB.prepare("SELECT * FROM discovery_profiles WHERE nif = ? LIMIT 1").bind(nif).first();
       if (!found) return json({ ok: false, error: "Empresa não encontrada na pesquisa." }, 404);
