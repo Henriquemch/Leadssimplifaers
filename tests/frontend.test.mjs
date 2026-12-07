@@ -58,3 +58,24 @@ test("discovery results persist locally and exclusion does not launch a replacem
   assert.doesNotMatch(html.slice(start, end), /searchDiscovery\(\)/);
   assert.match(html, /state\.discoveryResults=state\.discoveryResults\.filter/);
 });
+
+
+test("adding a discovery lead does not navigate away from the search tab", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf('root.querySelectorAll("[data-add-lead]")');
+  const end = html.indexOf("\\n}", start);
+  assert.ok(start >= 0);
+  const handler = html.slice(start, end > start ? end : start + 900);
+  assert.match(handler, /await loadCompanies\\(\\)/);
+  assert.doesNotMatch(handler, /switchTab\\(/);
+  assert.doesNotMatch(handler, /selectCompany\\(/);
+});
+
+test("discovery exclusion needs no browser confirmation and opens Rejeitados", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const start = html.indexOf('root.querySelectorAll("[data-disqualify]")');
+  const end = html.indexOf('root.querySelectorAll("[data-add-lead]")', start);
+  const handler = html.slice(start, end);
+  assert.doesNotMatch(handler, /confirm\\(/);
+  assert.match(handler, /switchTab\\("rejected"\\)/);
+});
