@@ -248,6 +248,26 @@ export default {
       return json({ ok: true, records: result.results || [] });
     }
 
+    if (request.method === "GET" && url.pathname === "/api/rejected") {
+      const result = await env.DB.prepare(`
+        SELECT id, nif, name, qualification_status, updated_at, last_seen_at, qualification_notes
+        FROM companies WHERE qualification_status = 'rejected'
+        UNION
+        SELECT 'nif:' || lr.nif AS id, lr.nif, lr.name, 'rejected' AS qualification_status,
+          lr.created_at AS updated_at, lr.created_at AS last_seen_at,
+          'Registo histórico: motivo da rejeição não estava registado.' AS qualification_notes
+        FROM lead_registry lr LEFT JOIN companies c ON c.nif = lr.nif WHERE c.nif IS NULL
+        UNION
+        SELECT 'nif:' || x.nif AS id, x.nif, COALESCE(x.company_name, 'Empresa sem nome') AS name,
+          'rejected' AS qualification_status, x.updated_at, x.created_at AS last_seen_at,
+          COALESCE(x.notes, 'Exclusão administrativa: ' || x.reason) AS qualification_notes
+        FROM lead_exclusions x LEFT JOIN companies c ON c.nif = x.nif
+        WHERE x.active = 1 AND c.nif IS NULL
+          AND NOT EXISTS (SELECT 1 FROM lead_registry lr WHERE lr.nif = x.nif)
+        ORDER BY updated_at DESC LIMIT 1000
+      `).all();
+      return json({ ok: true, companies: result.results || [] });
+    }
     if (request.method === "GET" && url.pathname === "/api/companies") {
       const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 500);
       const filters = [];
