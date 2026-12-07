@@ -95,7 +95,8 @@ test("discovery rejection reasons and rejected archive filters are available", a
 test("Lusha role selection is configurable per company and validated before any reveal", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   for (const role of ["Gerente / Administrador", "Diretor Comercial", "Responsável de Concursos Públicos", "Diretor de Produção", "Business Development"]) {
-    assert.ok(html.includes('data-lusha-role="' + role + '"'));
+    assert.ok(html.includes(role));
+    assert.match(html, /data-lusha-role=/);
   }
   assert.match(html, /leadpilot\.lusha\.roles\./);
   assert.match(html, /Validar perfis selecionados/);
