@@ -39,7 +39,7 @@ test("SABI CSV parser maps the manager name, not the company name", async () => 
   const end = html.indexOf("async function importSabiCsv()", start);
   assert.ok(start >= 0 && end > start, "SABI parser helpers must exist in the frontend");
   const parseSabiCsv = new Function(html.slice(start, end) + "; return parseSabiCsv;")();
-  const rows = parseSabiCsv("\uFEFFNIF;Nome da Empresa;Nome do Administrador;Cargo;Email\n501234567;Empresa Exemplo;João Silva;Administrador;joao@exemplo.pt");
+  const rows = parseSabiCsv("\uFEFFNIF Code;DM Full name;DM Job title;email portugal;Telephone\n501234567;João Silva;Administrador;joao@exemplo.pt;+351210000000");
   assert.equal(rows.length, 1);
   assert.equal(rows[0].nif, "501234567");
   assert.equal(rows[0].full_name, "João Silva");
