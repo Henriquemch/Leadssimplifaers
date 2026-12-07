@@ -46,3 +46,15 @@ test("SABI CSV parser maps the manager name, not the company name", async () => 
   assert.equal(rows[0].job_title, "Administrador");
   assert.equal(rows[0].email, "joao@exemplo.pt");
 });
+
+test("discovery results persist locally and exclusion does not launch a replacement search", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /leadpilot\.discovery-results\.v1/);
+  assert.match(html, /localStorage\.setItem\(DISCOVERY_CACHE_KEY/);
+  assert.match(html, /function restoreDiscoveryResults\(\)/);
+  const start = html.indexOf('root.querySelectorAll("\\[data-disqualify\\]")');
+  const end = html.indexOf('root.querySelectorAll("[data-add-lead]")', start);
+  assert.ok(start >= 0 && end > start, "discovery exclusion handler must exist");
+  assert.doesNotMatch(html.slice(start, end), /searchDiscovery\(\)/);
+  assert.match(html, /state\.discoveryResults=state\.discoveryResults\.filter/);
+});
