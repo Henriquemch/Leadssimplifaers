@@ -250,17 +250,17 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/api/rejected") {
       const result = await env.DB.prepare(`
-        SELECT id, nif, name, qualification_status, updated_at, last_seen_at, qualification_notes
+        SELECT id, nif, name, qualification_status, updated_at, last_seen_at, qualification_notes, 0 AS archived_only
         FROM companies WHERE qualification_status = 'rejected'
         UNION
         SELECT 'nif:' || lr.nif AS id, lr.nif, lr.name, 'rejected' AS qualification_status,
           lr.created_at AS updated_at, lr.created_at AS last_seen_at,
-          'Registo histórico: motivo da rejeição não estava registado.' AS qualification_notes
+          'Registo histórico: motivo da rejeição não estava registado.' AS qualification_notes, 1 AS archived_only
         FROM lead_registry lr LEFT JOIN companies c ON c.nif = lr.nif WHERE c.nif IS NULL
         UNION
         SELECT 'nif:' || x.nif AS id, x.nif, COALESCE(x.company_name, 'Empresa sem nome') AS name,
           'rejected' AS qualification_status, x.updated_at, x.created_at AS last_seen_at,
-          COALESCE(x.notes, 'Exclusão administrativa: ' || x.reason) AS qualification_notes
+          COALESCE(x.notes, 'Exclusão administrativa: ' || x.reason) AS qualification_notes, 1 AS archived_only
         FROM lead_exclusions x LEFT JOIN companies c ON c.nif = x.nif
         WHERE x.active = 1 AND c.nif IS NULL
           AND NOT EXISTS (SELECT 1 FROM lead_registry lr WHERE lr.nif = x.nif)
