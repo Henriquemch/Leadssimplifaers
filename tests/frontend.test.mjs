@@ -115,5 +115,6 @@ test("Discovery supports commercial rejection and direct CRM contact promotion t
   assert.match(html, /\/api\/leads\/quick-promote/);
   assert.match(worker, /no_commercial_value: "Sem valor comercial"/);
   assert.match(worker, /\/api\/leads\/quick-promote/);
+  assert.match(worker, /decision_maker_found','manual',CURRENT_TIMESTAMP/);
   assert.match(worker, /review_status,provider\) VALUES \(\?,\?,\?,\?,\?,\?,'decision_maker','selected'/);
 });
