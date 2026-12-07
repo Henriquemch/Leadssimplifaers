@@ -151,7 +151,7 @@ export default {
       const body = await request.json().catch(() => null);
       const nif = typeof body?.nif === "string" ? body.nif.replaceAll(" ", "").replaceAll("-", "") : "";
       const reason = body?.reason;
-      const reasonLabels = { contacted_recently: "Contactado recentemente", current_customer: "Já é cliente" };
+      const reasonLabels = { contacted_recently: "Contactado recentemente", current_customer: "Já é cliente", no_commercial_value: "Sem valor comercial" };
       if (nif.length !== 9 || ![...nif].every(ch => ch >= "0" && ch <= "9")) return json({ ok: false, error: "NIF inválido." }, 400);
       if (!Object.hasOwn(reasonLabels, reason)) return json({ ok: false, error: "Seleciona um motivo de rejeição válido." }, 400);
       const found = await env.DB.prepare("SELECT name FROM discovery_profiles WHERE nif = ? LIMIT 1").bind(nif).all();
@@ -170,6 +170,31 @@ export default {
         return json({ ok: false, error: "Não foi possível mover a empresa para Rejeitados." }, 500);
       }
       return json({ ok: true, nif, disqualified: true, company_id: companyId });
+    }
+    if (request.method === "POST" && url.pathname === "/api/leads/quick-promote") {
+      const body = await request.json().catch(() => null);
+      const nif = typeof body?.nif === "string" ? body.nif.replace(/\\D/g, "") : "";
+      const contacts = Array.isArray(body?.contacts) ? body.contacts.slice(0, 20) : [];
+      if (!/^\\d{9}$/.test(nif)) return json({ ok: false, error: "NIF inválido." }, 400);
+      if (!contacts.length || contacts.some(p => !p || typeof p.full_name !== "string" || !p.full_name.trim() || typeof p.phone !== "string" || !p.phone.trim())) return json({ ok: false, error: "Adiciona pelo menos um decisor com nome e telefone." }, 400);
+      const found = await env.DB.prepare("SELECT * FROM discovery_profiles WHERE nif = ? LIMIT 1").bind(nif).first();
+      if (!found) return json({ ok: false, error: "Empresa não encontrada na pesquisa." }, 404);
+      const existing = await env.DB.prepare("SELECT id FROM companies WHERE nif = ? LIMIT 1").bind(nif).first();
+      if (existing) return json({ ok: false, error: "A empresa já está no pipeline." }, 409);
+      const excluded = await env.DB.prepare("SELECT nif FROM lead_exclusions WHERE nif = ? AND active = 1 LIMIT 1").bind(nif).first();
+      if (excluded) return json({ ok: false, error: "NIF bloqueado por exclusão administrativa." }, 409);
+      const companyId = "nif:" + nif;
+      const statements = [
+        env.DB.prepare("INSERT INTO lead_registry (nif, name) VALUES (?, ?)").bind(nif, found.name),
+        env.DB.prepare("INSERT INTO companies (id,nif,name,source_url,evidence_type,contract_count,awardee_contract_count,competitor_contract_count,awarded_value_total,latest_contract_date,top_cpv_json,top_authorities_json,recent_contracts_json,qualification_status,qualified_at,contact_research_status,lead_source,potential_client_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'approved',CURRENT_TIMESTAMP,'decision_maker_found','crm',CURRENT_TIMESTAMP)")
+          .bind(companyId,nif,found.name,found.source_url||null,found.evidence_type,found.contract_count,found.awardee_contract_count,found.competitor_contract_count,found.awarded_value_total,found.latest_contract_date,found.top_cpv_json,found.top_authorities_json,found.recent_contracts_json),
+        ...contacts.map(p => env.DB.prepare("INSERT INTO decision_makers (id,company_id,full_name,job_title,email,phone,contact_type,review_status,notes,provider) VALUES (?,?,?,?,?,?,'decision_maker','selected',?,'CRM')")
+          .bind(id(),companyId,p.full_name.trim().slice(0,160),typeof p.job_title==="string"?p.job_title.trim().slice(0,120)||null:null,typeof p.email==="string"?p.email.trim().slice(0,200)||null:null,p.phone.trim().slice(0,60),typeof p.notes==="string"?p.notes.trim().slice(0,1000)||null:"Contacto introduzido diretamente na Pesquisa a partir do CRM.")),
+        env.DB.prepare("INSERT INTO company_events (id,company_id,event_type,summary) VALUES (?,?,'qualification_changed',?)").bind(id(),companyId,"Empresa e "+contacts.length+" decisor(es) importados do CRM diretamente para Potenciais clientes.")
+      ];
+      try { await env.DB.batch(statements); }
+      catch (error) { console.error("Quick lead promotion failed", error); return json({ ok: false, error: "Não foi possível guardar a empresa e os decisores.", diagnostic: String(error?.message||error).slice(0,300) }, 500); }
+      return json({ ok: true, company_id: companyId, nif, contacts_saved: contacts.length, promoted: true }, 201);
     }
     if (request.method === "POST" && url.pathname === "/api/leads") {
       const body=await request.json().catch(()=>null); const nif=typeof body?.nif==="string"?body.nif.replaceAll(" ","").replaceAll("-",""):"";
@@ -255,7 +280,7 @@ export default {
       const nif = (url.searchParams.get("nif") || "").replaceAll(" ", "").replaceAll("-", "").trim().slice(0, 9);
       const reason = url.searchParams.get("reason") || "";
       const date = url.searchParams.get("date") || "";
-      if (reason && !["contacted_recently", "current_customer"].includes(reason)) return json({ ok: false, error: "Invalid rejection reason." }, 400);
+      if (reason && !["contacted_recently", "current_customer", "no_commercial_value"].includes(reason)) return json({ ok: false, error: "Invalid rejection reason." }, 400);
       if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))) return json({ ok: false, error: "Invalid rejection date." }, 400);
       const result = await env.DB.prepare(`
         SELECT * FROM (
