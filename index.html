@@ -203,6 +203,10 @@ hr{border:0;border-top:1px solid #293952}
 }
 
 
+
+/* Respect the collapsed state of the CRM decision-maker form */
+.company>.panel[data-quick-panel].hidden{display:none!important}
+.company>.panel[data-quick-panel]:not(.hidden){display:block!important}
 /* CRM quick-contact form: override company action-row flex rules */
 .company>.panel[data-quick-panel]{
  display:block!important;
