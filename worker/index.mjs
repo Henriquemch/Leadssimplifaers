@@ -154,8 +154,19 @@ export default {
       const found = await env.DB.prepare("SELECT name FROM discovery_profiles WHERE nif = ? LIMIT 1").bind(nif).all();
       const profile = found.results?.[0];
       if (!profile) return json({ ok: false, error: "Empresa não encontrada na pesquisa." }, 404);
-      await env.DB.prepare("INSERT OR IGNORE INTO lead_registry (nif, name) VALUES (?, ?)").bind(nif, profile.name || "Empresa sem nome").run();
-      return json({ ok: true, nif, disqualified: true });
+      const companyId = "nif:" + nif;
+      const companyName = profile.name || "Empresa sem nome";
+      try {
+        await env.DB.batch([
+          env.DB.prepare("INSERT OR IGNORE INTO lead_registry (nif, name) VALUES (?, ?)").bind(nif, companyName),
+          env.DB.prepare("INSERT INTO companies (id, nif, name, source_url, evidence_type, qualification_status, qualification_notes) VALUES (?, ?, ?, ?, ?, 'rejected', 'Excluída diretamente da descoberta BASE.') ON CONFLICT(nif) DO UPDATE SET qualification_status = 'rejected', qualification_notes = 'Excluída diretamente da descoberta BASE.', updated_at = CURRENT_TIMESTAMP").bind(companyId, nif, companyName, profile.source_url || null, profile.evidence_type || "unverified"),
+          env.DB.prepare("INSERT INTO company_events (id, company_id, event_type, summary) SELECT ?, id, 'qualification_changed', 'Empresa excluída da descoberta e enviada para Rejeitados.' FROM companies WHERE nif = ?").bind(id(), nif)
+        ]);
+      } catch (error) {
+        console.error("Discovery exclusion failed", error);
+        return json({ ok: false, error: "Não foi possível mover a empresa para Rejeitados." }, 500);
+      }
+      return json({ ok: true, nif, disqualified: true, company_id: companyId });
     }
     if (request.method === "POST" && url.pathname === "/api/leads") {
       const body=await request.json().catch(()=>null); const nif=typeof body?.nif==="string"?body.nif.replaceAll(" ","").replaceAll("-",""):"";
