@@ -150,7 +150,10 @@ export default {
     if (request.method === "POST" && url.pathname === "/api/discovery/disqualify") {
       const body = await request.json().catch(() => null);
       const nif = typeof body?.nif === "string" ? body.nif.replaceAll(" ", "").replaceAll("-", "") : "";
+      const reason = body?.reason;
+      const reasonLabels = { contacted_recently: "Contactado recentemente", current_customer: "Já é cliente" };
       if (nif.length !== 9 || ![...nif].every(ch => ch >= "0" && ch <= "9")) return json({ ok: false, error: "NIF inválido." }, 400);
+      if (!Object.hasOwn(reasonLabels, reason)) return json({ ok: false, error: "Seleciona um motivo de rejeição válido." }, 400);
       const found = await env.DB.prepare("SELECT name FROM discovery_profiles WHERE nif = ? LIMIT 1").bind(nif).all();
       const profile = found.results?.[0];
       if (!profile) return json({ ok: false, error: "Empresa não encontrada na pesquisa." }, 404);
@@ -159,8 +162,8 @@ export default {
       try {
         await env.DB.batch([
           env.DB.prepare("INSERT OR IGNORE INTO lead_registry (nif, name) VALUES (?, ?)").bind(nif, companyName),
-          env.DB.prepare("INSERT INTO companies (id, nif, name, source_url, evidence_type, qualification_status, qualification_notes) VALUES (?, ?, ?, ?, ?, 'rejected', 'Excluída diretamente da descoberta BASE.') ON CONFLICT(nif) DO UPDATE SET qualification_status = 'rejected', qualification_notes = 'Excluída diretamente da descoberta BASE.', updated_at = CURRENT_TIMESTAMP").bind(companyId, nif, companyName, profile.source_url || null, profile.evidence_type || "unverified"),
-          env.DB.prepare("INSERT INTO company_events (id, company_id, event_type, summary) SELECT ?, id, 'qualification_changed', 'Empresa excluída da descoberta e enviada para Rejeitados.' FROM companies WHERE nif = ?").bind(id(), nif)
+          env.DB.prepare("INSERT INTO companies (id, nif, name, source_url, evidence_type, qualification_status, qualification_notes, rejected_reason, rejected_at) VALUES (?, ?, ?, ?, ?, 'rejected', ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(nif) DO UPDATE SET qualification_status = 'rejected', qualification_notes = excluded.qualification_notes, rejected_reason = excluded.rejected_reason, rejected_at = CURRENT_TIMESTAMP, updated_at = CURRENT_TIMESTAMP").bind(companyId, nif, companyName, profile.source_url || null, profile.evidence_type || "unverified", reasonLabels[reason], reason),
+          env.DB.prepare("INSERT INTO company_events (id, company_id, event_type, summary) SELECT ?, id, 'qualification_changed', ? FROM companies WHERE nif = ?").bind(id(), "Empresa rejeitada: " + reasonLabels[reason] + ".", nif)
         ]);
       } catch (error) {
         console.error("Discovery exclusion failed", error);
@@ -249,23 +252,36 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/api/rejected") {
+      const nif = (url.searchParams.get("nif") || "").replaceAll(" ", "").replaceAll("-", "").trim().slice(0, 9);
+      const reason = url.searchParams.get("reason") || "";
+      const date = url.searchParams.get("date") || "";
+      if (reason && !["contacted_recently", "current_customer"].includes(reason)) return json({ ok: false, error: "Invalid rejection reason." }, 400);
+      if (date && (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date)))) return json({ ok: false, error: "Invalid rejection date." }, 400);
       const result = await env.DB.prepare(`
-        SELECT id, nif, name, qualification_status, updated_at, last_seen_at, qualification_notes, 0 AS archived_only
-        FROM companies WHERE qualification_status = 'rejected'
-        UNION
-        SELECT 'nif:' || lr.nif AS id, lr.nif, lr.name, 'rejected' AS qualification_status,
-          lr.created_at AS updated_at, lr.created_at AS last_seen_at,
-          'Registo histórico: motivo da rejeição não estava registado.' AS qualification_notes, 1 AS archived_only
-        FROM lead_registry lr LEFT JOIN companies c ON c.nif = lr.nif WHERE c.nif IS NULL
-        UNION
-        SELECT 'nif:' || x.nif AS id, x.nif, COALESCE(x.company_name, 'Empresa sem nome') AS name,
-          'rejected' AS qualification_status, x.updated_at, x.created_at AS last_seen_at,
-          COALESCE(x.notes, 'Exclusão administrativa: ' || x.reason) AS qualification_notes, 1 AS archived_only
-        FROM lead_exclusions x LEFT JOIN companies c ON c.nif = x.nif
-        WHERE x.active = 1 AND c.nif IS NULL
-          AND NOT EXISTS (SELECT 1 FROM lead_registry lr WHERE lr.nif = x.nif)
-        ORDER BY updated_at DESC LIMIT 1000
-      `).all();
+        SELECT * FROM (
+          SELECT id, nif, name, qualification_status, updated_at, last_seen_at, qualification_notes,
+            0 AS archived_only, rejected_reason, COALESCE(rejected_at, updated_at) AS rejected_at
+          FROM companies WHERE qualification_status = 'rejected'
+          UNION
+          SELECT 'nif:' || lr.nif AS id, lr.nif, lr.name, 'rejected' AS qualification_status,
+            lr.created_at AS updated_at, lr.created_at AS last_seen_at,
+            'Registo histórico: motivo da rejeição não estava registado.' AS qualification_notes,
+            1 AS archived_only, NULL AS rejected_reason, lr.created_at AS rejected_at
+          FROM lead_registry lr LEFT JOIN companies c ON c.nif = lr.nif WHERE c.nif IS NULL
+          UNION
+          SELECT 'nif:' || x.nif AS id, x.nif, COALESCE(x.company_name, 'Empresa sem nome') AS name,
+            'rejected' AS qualification_status, x.updated_at, x.created_at AS last_seen_at,
+            COALESCE(x.notes, 'Exclusão administrativa: ' || x.reason) AS qualification_notes,
+            1 AS archived_only, x.reason AS rejected_reason, x.updated_at AS rejected_at
+          FROM lead_exclusions x LEFT JOIN companies c ON c.nif = x.nif
+          WHERE x.active = 1 AND c.nif IS NULL
+            AND NOT EXISTS (SELECT 1 FROM lead_registry lr WHERE lr.nif = x.nif)
+        ) archive
+        WHERE (? = '' OR nif LIKE ?)
+          AND (? = '' OR rejected_reason = ?)
+          AND (? = '' OR substr(rejected_at, 1, 10) = ?)
+        ORDER BY rejected_at DESC LIMIT 1000
+      `).bind(nif, "%" + nif + "%", reason, reason, date, date).all();
       return json({ ok: true, companies: result.results || [] });
     }
     if (request.method === "GET" && url.pathname === "/api/companies") {
