@@ -153,17 +153,21 @@ export default {
       const body=await request.json().catch(()=>null); const nif=typeof body?.nif==="string"?body.nif.replaceAll(" ","").replaceAll("-",""):"";
       if(nif.length!==9||![...nif].every(ch=>ch>="0"&&ch<="9"))return json({ok:false,error:"A valid 9-digit NIF is required."},400);
       const found=await env.DB.prepare("SELECT * FROM discovery_profiles WHERE nif=? LIMIT 1").bind(nif).all(); const p=found.results?.[0]; if(!p)return json({ok:false,error:"Discovery profile not found."},404);
-      const existing=await env.DB.prepare("SELECT id FROM companies WHERE nif=? LIMIT 1").bind(nif).all(); if(existing.results?.length)return json({ok:false,error:"Already registered as a lead."},409);
+      const existing=await env.DB.prepare("SELECT id FROM companies WHERE nif=? LIMIT 1").bind(nif).all(); if(existing.results?.length)return json({ok:true,company_id:existing.results[0].id,nif,already_exists:true},200);
       const excluded=await env.DB.prepare("SELECT nif FROM lead_exclusions WHERE nif=? AND active=1 LIMIT 1").bind(nif).all(); if(excluded.results?.length)return json({ok:false,error:"NIF blocked by administrative exclusion."},409);
       const companyId="nif:"+nif;
       try {
         await env.DB.batch([
-          env.DB.prepare("INSERT INTO lead_registry (nif,name) VALUES (?,?)").bind(nif,p.name),
+          env.DB.prepare("INSERT INTO lead_registry (nif,name) VALUES (?,?) ON CONFLICT(nif) DO UPDATE SET name=excluded.name").bind(nif,p.name),
           env.DB.prepare("INSERT INTO companies (id,nif,name,source_url,evidence_type,contract_count,awardee_contract_count,competitor_contract_count,awarded_value_total,latest_contract_date,top_cpv_json,top_authorities_json,recent_contracts_json) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(companyId,nif,p.name,p.source_url||null,p.evidence_type,p.contract_count,p.awardee_contract_count,p.competitor_contract_count,p.awarded_value_total,p.latest_contract_date,p.top_cpv_json,p.top_authorities_json,p.recent_contracts_json),
           env.DB.prepare("INSERT INTO company_events (id,company_id,event_type,summary) VALUES (?,?,'qualification_changed','Lead adicionado a partir da pesquisa BASE.')").bind(id(),companyId)
         ]);
       } catch (error) {
-        if (/unique|constraint/i.test(String(error?.message || error))) return json({ok:false,error:"Já existe um lead com este NIF."},409);
+        if (/unique|constraint/i.test(String(error?.message || error))) {
+          const duplicate=await env.DB.prepare("SELECT id FROM companies WHERE nif=? LIMIT 1").bind(nif).first();
+          if(duplicate)return json({ok:true,company_id:duplicate.id,nif,already_exists:true},200);
+          return json({ok:false,error:"Não foi possível registar a empresa devido a um conflito de dados."},409);
+        }
         throw error;
       }
       return json({ok:true,company_id:companyId,nif},201);
